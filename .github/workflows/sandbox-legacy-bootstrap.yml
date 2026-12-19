@@ -1,0 +1,39 @@
+name: SANDBOX legacy bootstrap
+# SANDBOX ONLY. c-foundry has the RC.4 site live before any pipeline release.
+# release.py plan fails on a site it does not recognise, so this deploys the
+# RC.4 home page (legacy/site/, the old site/ whose index.html has the SHA-256
+# that release.py's LEGACY table names rc4). Run it by hand once, before the
+# first release.yml run. See SANDBOX.md.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-release
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: sha256sum legacy/site/index.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: legacy/site
+          retention-days: 1
+  pages:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
