@@ -41,13 +41,9 @@ worktree), `tests/hosted.py` (from the builder worktree), `site/` and
    the course's older `site/` from the pipeline worktree, whose `index.html`
    has the SHA-256 that `LEGACY` names `rc4`. It was run once before the
    first release.yml run.
-3. `.github/workflows/sandbox-ungated-release.yml` is new and runs only by
-   hand. It is generated from release.yml: no schedule or push trigger, and
-   the plan and stage steps log the real `GITHUB_REF_PROTECTED` and then run
-   the same `release.py plan` and `release.py stage` with
-   `GITHUB_REF_PROTECTED=true`. It exists only to see stage, the verdict
-   cache, the Pages deployment and the hosted check before the owner protects
-   main. Delete it once main is protected.
+3. `.github/workflows/sandbox-ungated-release.yml` was added in the first
+   commit for a test of stage before main was protected. The owner protected
+   main first, so it never ran, and it is removed.
 4. `experiments/synthetic/build_pair.py` is new. The shared sandbox's
    synthetic `build.sh` runs it from the course checkout, as the real build
    runs course code. It writes a pair of a few kilobytes: `source.tar`,
@@ -60,11 +56,18 @@ worktree), `tests/hosted.py` (from the builder worktree), `site/` and
    then takes its "Known gap" branch, as it does for every current course
    revision.
 6. Main is pushed to directly. The real repository requires a reviewed pull
-   request. The owner adds a minimal ruleset (restrict deletions, block force
-   pushes) only so that `GITHUB_REF_PROTECTED` is true.
+   request. The owner added a minimal ruleset "Protect main" (restrict
+   deletions, block force pushes, no pull request) only so that
+   `GITHUB_REF_PROTECTED` is true.
+7. After the test, the two `schedule` triggers were removed from release.yml
+   so that the sandbox stays idle. It runs on a push to main or by hand.
+   During the test no scheduled run ever started (crons `17,47 * * * *` were
+   on main from 21:53 to after 23:17 UTC on 2026-12-19).
 
 ## Not exercised
 
+- Scheduled runs (the 30-minute and weekly behaviour of `failing()`): GitHub
+  started none while the crons were on main.
 - The `legacy` job's real checks of the RC.4 and RC.6 sites.
 - `tests/release-browser.cjs` and any browser test of a release.
 - The course's own CI (`verify.yml`) and the manual RC.4 and RC.6 deployments.

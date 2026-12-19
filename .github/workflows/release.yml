@@ -3,9 +3,7 @@ name: Release C Foundry
 # revision of main, when it is newer than the live one.
 # Merging a pull request is the only human step. See RELEASE.md.
 on:
-  schedule:
-    - cron: '17,47 * * * *'
-    - cron: '7 6 * * 2'
+  # SANDBOX: the schedule triggers are removed after the test. See SANDBOX.md.
   push:
     branches: [main]
   workflow_dispatch:
