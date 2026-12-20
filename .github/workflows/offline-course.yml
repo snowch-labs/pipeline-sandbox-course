@@ -1,0 +1,166 @@
+name: OFFLINE course tests
+# SANDBOX SPIKE ONLY (offline facts, course-and-lab-shared issue 46).
+# Deploys offline/course/ as /c1/ and /c2/ and offline/probe/ as /probe/ on this
+# repository's Pages, then drives the course in each browser engine against
+# the runtime that pipeline-sandbox-shared's offline-runtime-pages.yml serves.
+# Phases are in offline/driver.cjs. Profiles can be kept as artifacts for a
+# later phase (for example after the runtime site removed the version).
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the course site first
+        type: boolean
+        default: true
+      rev:
+        description: Lesson and course worker revision to deploy
+        type: string
+        default: '1'
+      phases:
+        description: Driver phases, comma separated (c, b, after)
+        type: string
+        default: c,b
+      browsers:
+        description: JSON list of engines
+        type: string
+        default: '["chromium","firefox","webkit"]'
+      expect_runtime:
+        description: Runtime layout the runtime site must serve before testing
+        type: string
+        default: full
+      profile_run:
+        description: Restore browser profiles from this run ID (empty = fresh)
+        type: string
+        default: ''
+      keep_profiles:
+        description: Upload the browser profiles as artifacts
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  stage:
+    if: inputs.deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - env:
+          REV: ${{ inputs.rev }}
+        run: |
+          set -eu
+          rm -rf _site && mkdir _site
+          for c in c1 c2; do
+            cp -r offline/course "_site/$c"
+            echo "lesson rev $REV $c" > "_site/$c/lesson.txt"
+            sed -i "s/course-sw-REV/course-sw-$REV/" "_site/$c/sw.js"
+          done
+          cp -r offline/probe _site/probe
+          echo "course rev $REV $GITHUB_RUN_ID" > _site/offline-marker.txt
+          find _site -type f | sort
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: offline-course-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  test:
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.result == 'success' || !inputs.deploy) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: ${{ fromJSON(inputs.browsers) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Wait until both sites serve the expected markers
+        env:
+          REV: ${{ inputs.rev }}
+          EXPECT: ${{ inputs.expect_runtime }}
+        run: |
+          set -u
+          s=https://snowch-labs.github.io
+          for i in $(seq 1 60); do
+            c=$(curl -sS "$s/pipeline-sandbox-course/offline-marker.txt?t=$RANDOM$i")
+            r=$(curl -sS "$s/pipeline-sandbox-shared/offline-marker.txt?t=$RANDOM$i")
+            echo "$(date -u +%T) course=[$c] runtime=[$r]"
+            if [[ "$c" == "course rev $REV "* && "$r" == "$EXPECT "* ]]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Record Pages response headers
+        if: matrix.browser == 'chromium'
+        run: |
+          set -u
+          s=https://snowch-labs.github.io
+          for u in $s/pipeline-sandbox-course/c1/ $s/pipeline-sandbox-course/c1/sw.js \
+            $s/pipeline-sandbox-shared/v0.2.0-rc.1/sw.js $s/pipeline-sandbox-shared/v0.2.0-rc.1/v86.wasm \
+            $s/pipeline-sandbox-shared/v0.2.0-rc.1/base/0.bin $s/pipeline-sandbox-shared/v0.2.0-rc.1/offline-manifest.json \
+            $s/pipeline-sandbox-shared/status.json; do
+            echo "=== $u"
+            curl -sS -o /dev/null -D - -H 'Accept-Encoding: gzip, deflate, br, zstd' -w 'size_download=%{size_download}\n' "$u" \
+              | grep -iE '^(HTTP|cache-control|content-length|content-encoding|content-type|service-worker|age|expires|last-modified|etag|x-cache|size_)' || true
+          done
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - name: Install the driver and the browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          set -eu
+          npm ci --prefix offline --ignore-scripts --no-audit --no-fund
+          if [ "$BROWSER" != chromium ]; then (cd offline && npx playwright install --with-deps "$BROWSER"); fi
+      - if: inputs.profile_run != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: profiles-${{ matrix.browser }}
+          path: ${{ runner.temp }}
+          run-id: ${{ inputs.profile_run }}
+          github-token: ${{ github.token }}
+      - name: Drive the course
+        env:
+          BROWSER: ${{ matrix.browser }}
+          PHASE: ${{ inputs.phases }}
+        run: |
+          set -eu
+          if [ -f "$RUNNER_TEMP/profiles.tar" ]; then tar -C "$RUNNER_TEMP" -xf "$RUNNER_TEMP/profiles.tar"; rm "$RUNNER_TEMP/profiles.tar"; fi
+          export PROFILES="$RUNNER_TEMP/profiles"
+          if [ "$BROWSER" = chromium ]; then export CHROMIUM="$(command -v google-chrome)"; google-chrome --version; fi
+          node offline/driver.cjs | tee "$RUNNER_TEMP/driver.jsonl"
+          du -sh "$PROFILES"/* || true
+          { echo '```'; cut -c1-1500 "$RUNNER_TEMP/driver.jsonl"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Pack the profiles
+        if: inputs.keep_profiles
+        run: tar -C "$RUNNER_TEMP" -cf "$RUNNER_TEMP/profiles.tar" profiles && ls -l "$RUNNER_TEMP/profiles.tar"
+      - if: inputs.keep_profiles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: profiles-${{ matrix.browser }}
+          path: ${{ runner.temp }}/profiles.tar
+          retention-days: 3
+          compression-level: 0
