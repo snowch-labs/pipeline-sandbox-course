@@ -1,0 +1,29 @@
+name: OFFLINE Safari
+# SANDBOX SPIKE ONLY (offline facts, course-and-lab-shared issue 46).
+# One run of offline/safari.cjs in real Safari on a macOS runner, against the
+# course and runtime already deployed on Pages.
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - run: |
+          set -eu
+          sw_vers
+          /usr/bin/safaridriver --version || true
+          defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString || true
+          sudo /usr/bin/safaridriver --enable
+          npm ci --prefix offline --ignore-scripts --no-audit --no-fund
+          node offline/safari.cjs | tee "$RUNNER_TEMP/safari.jsonl"
+          { echo '```'; cut -c1-1500 "$RUNNER_TEMP/safari.jsonl"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
