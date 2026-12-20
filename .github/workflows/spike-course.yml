@@ -1,0 +1,119 @@
+name: SPIKE course page
+# SANDBOX SPIKE ONLY (runtime release contract, section 7, tests 1 and 2).
+# Deploys spike/course/ as this repository's Pages site, then records response
+# headers and drives the page in Chromium against the test runtime at
+# /pipeline-sandbox-shared/ (deployed by that repository's spike-runtime-pages.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy spike/course/ first
+        type: boolean
+        default: true
+      cases:
+        description: Comma-separated case names from spike/browser.cjs (empty = all)
+        type: string
+        default: ''
+permissions: {}
+jobs:
+  stage:
+    if: inputs.deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: |
+          set -eu
+          cp -r spike/course site
+          echo "course ${{ github.run_id }}" > site/spike-marker.txt
+          find site -type f | sort
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+          retention-days: 1
+  deploy:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: spike-course-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  test:
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.result == 'success' || !inputs.deploy) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: 216e43d5f68d7645f1b9d15c6faae065f0214144
+          path: .work/shared
+          persist-credentials: false
+      - name: Wait until both sites serve the spike markers
+        env:
+          RUN: ${{ inputs.deploy && github.run_id || '' }}
+        run: |
+          set -u
+          for i in $(seq 1 60); do
+            c=$(curl -sS "https://snowch-labs.github.io/pipeline-sandbox-course/spike-marker.txt?t=$RANDOM$i")
+            r=$(curl -sS "https://snowch-labs.github.io/pipeline-sandbox-shared/spike-marker.txt?t=$RANDOM$i")
+            echo "$(date -u +%T) course=[$c] runtime=[$r]"
+            if [[ "$c" == "course ${RUN:-}"* || ( -z "${RUN:-}" && "$c" == course* ) ]] && [[ "$r" == t12* ]]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Record response headers
+        run: |
+          set -u
+          s=https://snowch-labs.github.io
+          for u in \
+            $s/pipeline-sandbox-course/ \
+            $s/pipeline-sandbox-course/spike.mjs \
+            $s/pipeline-sandbox-course/coi-sw.js \
+            $s/pipeline-sandbox-shared/v0/site/index.html \
+            $s/pipeline-sandbox-shared/v0/site/v86.wasm \
+            $s/pipeline-sandbox-shared/v0/site/loader.mjs \
+            $s/pipeline-sandbox-shared/v0/site/libv86.mjs \
+            $s/pipeline-sandbox-shared/v0/site/c-dev.json \
+            $s/pipeline-sandbox-shared/v0/site/base/0.bin \
+            $s/pipeline-sandbox-shared/v0/site/c-dev/0.bin \
+            $s/pipeline-sandbox-shared/v0/site/prepared.gz \
+            $s/pipeline-sandbox-shared/v0/site/packs/758fb4a7ded244b3cb32584da30e09249ceae052857a5c6df37d8739297a0a46.gz \
+            $s/pipeline-sandbox-shared/v0/site \
+            $s/pipeline-sandbox-shared/v0 \
+            $s/pipeline-sandbox-shared/v0/site/no-such-file.bin; do
+            echo "=== GET $u (browser Accept-Encoding)"
+            curl -sS -o /dev/null -D - -H 'Accept-Encoding: gzip, deflate, br, zstd' -w 'size_download=%{size_download} time_total=%{time_total}\n' "$u"
+          done
+          echo "=== identity encoding, v86.wasm"
+          curl -sS -o /dev/null -D - "$s/pipeline-sandbox-shared/v0/site/v86.wasm"
+      - name: Drive the page in Chromium
+        env:
+          CASES: ${{ inputs.cases }}
+        run: |
+          set -eu
+          npm ci --prefix .work/shared/templates/minimal-lab/tests --ignore-scripts --no-audit --no-fund
+          export CHROMIUM="$(command -v google-chrome)"
+          export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
+          nproc
+          node spike/browser.cjs | tee browser.jsonl
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat browser.jsonl >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
