@@ -36,6 +36,10 @@ on:
         description: Upload the browser profiles as artifacts
         type: boolean
         default: false
+      offline_mode:
+        description: Offline parts (proxy, route, emulate), comma separated; empty = driver default
+        type: string
+        default: ''
 permissions: {}
 jobs:
   stage:
@@ -53,7 +57,7 @@ jobs:
         run: |
           set -eu
           rm -rf _site && mkdir _site
-          for c in c1 c2; do
+          for c in c1 c2 c3; do
             cp -r offline/course "_site/$c"
             echo "lesson rev $REV $c" > "_site/$c/lesson.txt"
             sed -i "s/course-sw-REV/course-sw-$REV/" "_site/$c/sw.js"
@@ -146,6 +150,7 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           PHASE: ${{ inputs.phases }}
+          OFFLINE_MODE: ${{ inputs.offline_mode }}
         run: |
           set -eu
           if [ -f "$RUNNER_TEMP/profiles.tar" ]; then tar -C "$RUNNER_TEMP" -xf "$RUNNER_TEMP/profiles.tar"; rm "$RUNNER_TEMP/profiles.tar"; fi

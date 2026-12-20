@@ -118,8 +118,11 @@ async function phaseC() {
   await step(s, 'route b: course page imports runtime itself, online', api('bootDirect'));
   await step(s, 'worker stats after direct boot', api('stats'));
   await s.context.close();
+  await offlineC();
+}
 
-  s = await launch('c', true);
+async function offlineC() {
+  const s = await launch('c', true);
   await step(s, 'open c1 offline', (p) => open(s, 'c1'));
   await step(s, 'frame hello offline', frame('hello'));
   await step(s, 'C boot through frame, offline', frame('boot'));
@@ -167,8 +170,11 @@ async function phaseB() {
   await step(s, 'C boot through frame, online', frame('boot'));
   await step(s, 'worker stats after frame boot', api('stats'));
   await s.context.close();
+  await offlineB();
+}
 
-  s = await launch('b', true);
+async function offlineB() {
+  const s = await launch('b', true);
   await step(s, 'open c1 offline', (p) => open(s, 'c1'));
   await step(s, 'B boot, direct import, offline', api('bootDirect'));
   await step(s, 'worker stats after offline direct boot', api('stats', true));
@@ -212,9 +218,24 @@ async function phaseAfter() {
   await s.context.close();
 }
 
+// Four copies of the runtime on one origin (B by c1, c2, c3 and C), in a fresh profile.
+async function phaseQuota() {
+  const s = await launch('quota', false);
+  for (const course of ['c1', 'c2', 'c3']) {
+    await step(s, 'open ' + course, (p) => open(s, course));
+    await step(s, 'B save by ' + course, api('saveB'));
+    await step(s, 'estimate after ' + course, api('estimate'));
+  }
+  await step(s, 'C save through frame (fourth copy)', frame('save'));
+  await step(s, 'estimate after four copies', api('estimate'));
+  await step(s, 'C verify', frame('verify'));
+  await step(s, 'caches', api('caches'));
+  await s.context.close();
+}
+
 async function main() {
   out({start: true, site: SITE, playwright: require('playwright/package.json').version});
-  const phases = {c: phaseC, b: phaseB, after: phaseAfter};
+  const phases = {c: phaseC, b: phaseB, after: phaseAfter, offline: async () => { await offlineC(); await offlineB(); }, quota: phaseQuota};
   for (const name of PHASE.split(',')) await phases[name]();
   out({end: true});
 }
