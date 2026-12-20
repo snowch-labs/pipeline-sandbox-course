@@ -4,8 +4,12 @@
 //
 // Env: BROWSER chromium|firefox|webkit, PHASE c|b|after|fresh, SITE (origin),
 //      PROFILES (folder for persistent profiles), STEP_TIMEOUT_MS.
-// Offline = the persistent profile is relaunched with every request sent to a
-// dead proxy, the context set offline, and requests to the site host aborted.
+// Offline = the persistent profile is relaunched with the parts in OFFLINE_MODE:
+//   proxy    every request goes to a dead proxy (127.0.0.1:9)
+//   route    Playwright aborts every request to the site host that reaches the network
+//   emulate  Playwright's offline emulation (context option offline: true)
+// Default: all three in Chromium; proxy and route in Firefox and WebKit, where
+// Playwright's offline emulation also blocks navigations a service worker would answer.
 const fs = require('node:fs');
 const path = require('node:path');
 const pw = require('playwright');
@@ -17,6 +21,7 @@ const COURSE = SITE + '/pipeline-sandbox-course/';
 const PROFILES = process.env.PROFILES || path.resolve('profiles');
 const STEP_TIMEOUT = Number(process.env.STEP_TIMEOUT_MS || 600000);
 const HOST = new URL(SITE).host;
+const OFFLINE_MODE = (process.env.OFFLINE_MODE || (BROWSER === 'chromium' ? 'proxy,route,emulate' : 'proxy,route')).split(',');
 const started = Date.now();
 
 function out(record) { console.log(JSON.stringify({browser: BROWSER, phase: PHASE, t: Math.round((Date.now() - started) / 1000), ...record})); }
@@ -24,30 +29,30 @@ function out(record) { console.log(JSON.stringify({browser: BROWSER, phase: PHAS
 async function launch(name, offline) {
   const dir = path.join(PROFILES, BROWSER + '-' + name);
   fs.mkdirSync(dir, {recursive: true});
-  const options = {headless: true, offline, serviceWorkers: 'allow', viewport: {width: 1000, height: 700}};
+  const mode = (part) => offline && OFFLINE_MODE.includes(part);
+  const options = {headless: true, offline: mode('emulate'), serviceWorkers: 'allow', viewport: {width: 1000, height: 700}};
   if (BROWSER === 'chromium' && process.env.CHROMIUM) options.executablePath = process.env.CHROMIUM;
-  if (offline) options.proxy = {server: 'http://127.0.0.1:9', bypass: '<-loopback>'};
+  if (mode('proxy')) options.proxy = {server: 'http://127.0.0.1:9'};
   const context = await pw[BROWSER].launchPersistentContext(dir, options);
   const aborted = [];
-  if (offline) {
-    await context.route((url) => url.host === HOST, (route) => { aborted.push(route.request().url()); return route.abort(); });
-    await context.setOffline(true);
-  }
+  if (mode('route')) await context.route((url) => url.host === HOST, (route) => { aborted.push(route.request().url()); return route.abort(); });
   const page = context.pages()[0] || await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-  return {context, page, aborted, errors, offline};
+  return {context, page, aborted, errors, offline: offline ? OFFLINE_MODE.join('+') : false};
 }
 
 async function step(session, name, fn) {
   const t = Date.now();
-  let result;
+  let result, timer;
   try {
     result = await Promise.race([fn(session.page),
-      new Promise((_, reject) => setTimeout(() => reject(Error('step timeout')), STEP_TIMEOUT))]);
+      new Promise((_, reject) => { timer = setTimeout(() => reject(Error('step timeout')), STEP_TIMEOUT); })]);
   } catch (error) {
     result = {driverError: String(error.message || error).slice(0, 400)};
+  } finally {
+    clearTimeout(timer);
   }
   out({offline: session.offline, step: name, ms: Date.now() - t, result,
     pageErrors: session.errors.splice(0), abortedRequests: session.aborted.length});
@@ -141,6 +146,20 @@ async function phaseB() {
   await step(s, 'open c1 online again', (p) => open(s, 'c1'));
   await step(s, 'C save through frame (both workers now hold a copy)', frame('save'));
   await step(s, 'estimate with B and C copies', api('estimate'));
+  // A third copy of the runtime on the origin (c2 saves again), then remove it.
+  await step(s, 'third copy: B save by course c2 again, then estimate, then remove', async () => {
+    const page = await s.context.newPage();
+    try {
+      await page.goto(COURSE + 'c2/', {waitUntil: 'load'});
+      await page.waitForFunction(() => window.__ready === true);
+      const save = await page.evaluate(() => window.api.saveB().catch((e) => ({thrown: String(e)})));
+      const estimate = await page.evaluate(() => window.api.estimate());
+      const verify = await page.evaluate(() => window.api.verifyB().catch((e) => ({thrown: String(e)})));
+      const removed = await page.evaluate(() => window.api.removeB());
+      return {save, estimate,
+        verify: {ok: verify.ok, missingCount: verify.missingCount, badCount: verify.badCount}, removed};
+    } finally { await page.close(); }
+  });
   await step(s, 'Pages gzip response stored as it is', api('rawProbe', 'v86.wasm'));
   await step(s, 'reset worker stats', api('stats', true));
   await step(s, 'B boot, direct import, online', api('bootDirect'));

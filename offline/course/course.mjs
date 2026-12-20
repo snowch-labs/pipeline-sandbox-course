@@ -12,8 +12,12 @@ const COURSE = location.pathname.split('/').at(-2);
 const B_CACHE = `course-${COURSE}-runtime-${version}`;
 const log = (text) => { document.getElementById('log').textContent += text + '\n'; };
 
-const registered = navigator.serviceWorker.register('sw.js', {scope: './'})
-  .then(() => navigator.serviceWorker.ready).catch((e) => { throw Error('course worker: ' + e); });
+const registered = (async () => {
+  if (!navigator.serviceWorker) throw Error('navigator.serviceWorker is ' + typeof navigator.serviceWorker);
+  await navigator.serviceWorker.register('sw.js', {scope: './'});
+  return navigator.serviceWorker.ready;
+})().catch((e) => { throw Error('course worker: ' + e); });
+registered.catch(() => {});
 
 // The runtime frame, reached over a MessageChannel.
 let framePort, nextId = 1;
@@ -49,7 +53,7 @@ async function frame(cmd, args) {
 }
 
 async function runtimeWorker() {
-  const registration = await navigator.serviceWorker.getRegistration(RT);
+  const registration = await navigator.serviceWorker?.getRegistration(RT);
   return registration && registration.scope === RT ? registration.active : null;
 }
 
@@ -61,9 +65,9 @@ window.api = {
     document.getElementById('lesson').textContent = lesson;
     let courseWorkerError = null;
     try { await registered; } catch (e) { courseWorkerError = String(e); }
-    const regs = await navigator.serviceWorker.getRegistrations?.() || [];
-    return {course: COURSE, lesson, isolated: crossOriginIsolated, secure: isSecureContext,
-      controller: navigator.serviceWorker.controller?.scriptURL || null, courseWorkerError,
+    const regs = await navigator.serviceWorker?.getRegistrations?.() || [];
+    return {course: COURSE, lesson, serviceWorkerApi: typeof navigator.serviceWorker, cacheStorageApi: typeof caches, isolated: crossOriginIsolated, secure: isSecureContext,
+      controller: navigator.serviceWorker?.controller?.scriptURL || null, courseWorkerError,
       registrations: regs.map((r) => r.scope), userAgent: navigator.userAgent};
   },
   frame,
@@ -82,7 +86,7 @@ window.api = {
   persist: () => lib.persist(),
   caches: () => lib.cacheSummary(),
   async stats(reset = false) {
-    return {course: await lib.workerStats(navigator.serviceWorker.controller, reset),
+    return {course: await lib.workerStats(navigator.serviceWorker?.controller, reset),
       runtime: await lib.workerStats(await runtimeWorker(), reset)};
   },
   // Route (c): workers served from the runtime path.

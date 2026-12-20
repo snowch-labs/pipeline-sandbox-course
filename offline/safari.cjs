@@ -30,7 +30,15 @@ async function main() {
   };
   const open = async (name) => {
     await driver.get(COURSE);
-    await driver.wait(async () => driver.executeScript('return window.__ready === true'), 60000);
+    try {
+      await driver.wait(async () => driver.executeScript('return window.__ready === true'), 60000);
+    } catch (e) {
+      const diagnostic = await driver.executeScript(`return {url: location.href, title: document.title,
+        api: typeof window.api, serviceWorker: typeof navigator.serviceWorker, caches: typeof caches,
+        log: document.getElementById('log')?.textContent || null, secure: isSecureContext}`).catch((x) => String(x));
+      out({step: name, result: {notReady: String(e.message).slice(0, 200), diagnostic}});
+      return {};
+    }
     return call(name, 'window.api.info()');
   };
   try {
