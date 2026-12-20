@@ -114,3 +114,5 @@ unchanged).
   the manual RC.6 deployment.
 - The `github-pages` environment rule "main only, no reviewers": the sandbox
   uses whatever GitHub created when Pages was enabled.
+
+<!-- SANDBOX head-of-main guard test: move main while a deploy run stages -->
