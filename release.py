@@ -66,7 +66,7 @@ VERSION = re.compile(fr'v({NUMBER})\.({NUMBER})\.({NUMBER})(?:-({IDENT}(?:\.{IDE
 # GitHub's contents API gives no content for a larger file, so shared refuses it too.
 HOME_LIMIT = 1024**2
 # The weekly scheduled run. A blocked or stuck state fails it.
-WEEKLY = '12,42 * * * *'  # SANDBOX: the real value is '7 6 * * 2'. See SANDBOX.md.
+WEEKLY = '7 6 * * 2'
 REVISION = re.compile('[0-9a-f]{40}')
 # Seconds between looks for the new release on Pages after a deployment: about 12 minutes in all.
 WAITS = (15, 30, 60, 120, 240, 240)

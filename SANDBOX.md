@@ -29,7 +29,7 @@ The `LEGACY` home-page digests in release.py are unchanged.
 
 ## Files copied with only those substitutions
 
-`release.py` (except `WEEKLY`, deviation 7), `release.pin`, `RELEASE.md`,
+`release.py` (`WEEKLY` differed during the test only, deviation 7), `release.pin`, `RELEASE.md`,
 `build.py` (from the builder worktree), `tests/hosted.py` (from the builder
 worktree), `site/` and `course.sha256` (from the builder worktree,
 unchanged).
@@ -66,16 +66,19 @@ unchanged).
    request. The owner added a minimal ruleset "Protect main" (restrict
    deletions, block force pushes, no pull request) only so that
    `GITHUB_REF_PROTECTED` is true.
-7. Schedules. After the first test the two `schedule` triggers were removed.
-   During the first test no scheduled run ever started (crons
-   `17,47 * * * *` were on main from 21:53 to after 23:17 UTC on
-   2026-12-19). For the second test they are back from 2026-12-20 00:10 UTC:
-   the 30-minute entry `17,47 * * * *` unchanged, and the weekly entry
-   `7 6 * * 2` replaced by `12,42 * * * *` so that a "weekly" run fires
-   during the test. `release.py`'s `WEEKLY` and the two
-   `github.event.schedule == ...` conditions in release.yml use the same
-   replacement string, so release.py tells the two kinds of run apart as the
-   real code does. Both schedules are removed again at the end of the test.
+7. Schedules. After each test the two `schedule` triggers are removed, so
+   that the sandbox stays idle. It runs on a push to main or by hand. During
+   the first test no scheduled run ever started (crons `17,47 * * * *` were
+   on main from 21:53 to after 23:17 UTC on 2026-12-19). For the second test
+   they were back from 00:05 to 01:27 UTC on 2026-12-20: the 30-minute
+   entry `17,47 * * * *` unchanged, and the weekly entry `7 6 * * 2`
+   replaced by `12,42 * * * *` so that a "weekly" run could fire during the
+   test. `release.py`'s `WEEKLY` and the two `github.event.schedule == ...`
+   conditions in release.yml used the same replacement string. No scheduled run started in that window
+   either (six 30-minute and five "weekly" slots), while a Blocked state
+   (`release.pin` set to the unpublished `v0.1.0-rc.99`) was held from 00:35
+   to 00:47 and from 00:51 to 01:27.
+   Both are back to the code under test now, without the schedules.
 8. `.github/workflows/verify.yml` is a cut-down port of c-foundry's
    verify.yml, for its manual Pages deployment only. It keeps the
    `workflow_dispatch` `deploy` input, the workflow concurrency, the
@@ -106,8 +109,8 @@ unchanged).
 
 ## Not exercised
 
-- In the first test, scheduled runs: GitHub started none while the crons were
-  on main. See the second test's report for the re-try.
+- Scheduled runs: GitHub started none in either test while the crons were on
+  main (deviation 7).
 - The `legacy` job's real checks of the RC.4 and RC.6 sites.
 - `tests/release-browser.cjs` and any browser test of a release.
 - The course's own CI (the rest of `verify.yml`), the real plain build and
@@ -115,4 +118,11 @@ unchanged).
 - The `github-pages` environment rule "main only, no reviewers": the sandbox
   uses whatever GitHub created when Pages was enabled.
 
-<!-- SANDBOX head-of-main guard test: move main while a deploy run stages -->
+## State left behind
+
+- Pages serves the pipeline release v0.1.0-rc.17. `release.pin` is
+  `latest`. No schedules.
+- Commits pushed with `[skip ci]` (`951ab57`) moved main during a deploy
+  run to test the head-of-main guard. Several commits only change
+  `release.pin` for the tests of the manual deployment and of a Blocked
+  state.

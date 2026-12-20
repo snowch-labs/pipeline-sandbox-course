@@ -3,12 +3,7 @@ name: Release C Foundry
 # revision of main, when it is newer than the live one.
 # Merging a pull request is the only human step. See RELEASE.md.
 on:
-  schedule:
-    - cron: '17,47 * * * *'
-    # SANDBOX: the weekly entry is '7 6 * * 2'. It fires twice an hour here so that
-    # a scheduled "weekly" run happens during the test. release.py's WEEKLY matches.
-    # Remove both schedules after the test. See SANDBOX.md.
-    - cron: '12,42 * * * *'
+  # SANDBOX: the schedule triggers are removed after the test. See SANDBOX.md.
   push:
     branches: [main]
   workflow_dispatch:
@@ -138,7 +133,7 @@ jobs:
       !cancelled() && needs.plan.result == 'success' &&
       ((needs.plan.outputs.deploy == 'true' && needs.pages.result == 'success') ||
        (needs.plan.outputs.deploy != 'true' && needs.plan.outputs.live != '' &&
-        (github.event.schedule == '12,42 * * * *' || github.event_name == 'workflow_dispatch')))
+        (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -194,7 +189,7 @@ jobs:
     needs: plan
     if: >-
       needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true' &&
-      (github.event.schedule == '12,42 * * * *' || github.event_name == 'workflow_dispatch')
+      (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
