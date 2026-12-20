@@ -3,15 +3,19 @@ name: Release C Foundry
 # revision of main, when it is newer than the live one.
 # Merging a pull request is the only human step. See RELEASE.md.
 on:
-  # SANDBOX: the schedule triggers are removed after the test. See SANDBOX.md.
+  schedule:
+    - cron: '17,47 * * * *'
+    # SANDBOX: the weekly entry is '7 6 * * 2'. It fires twice an hour here so that
+    # a scheduled "weekly" run happens during the test. release.py's WEEKLY matches.
+    # Remove both schedules after the test. See SANDBOX.md.
+    - cron: '12,42 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: pages-release
-  cancel-in-progress: false
+# No run-wide concurrency: a run that only plans never waits for, or cancels,
+# another run. Only the Pages jobs here and in verify.yml queue, in one group.
 jobs:
   plan:
     if: github.repository == 'snowch-labs/pipeline-sandbox-course' && github.ref == 'refs/heads/main'
@@ -106,13 +110,26 @@ jobs:
     if: github.repository == 'snowch-labs/pipeline-sandbox-course' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # The manual deployment in verify.yml uses the same group, so the two never deploy at once.
+    concurrency:
+      group: c-foundry-pages
+      cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      # "Re-run failed jobs" on an old run would start here, after its stage.
+      - name: Deploy only if this run is for the head of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B release.py deploying
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   hosted:
@@ -121,7 +138,7 @@ jobs:
       !cancelled() && needs.plan.result == 'success' &&
       ((needs.plan.outputs.deploy == 'true' && needs.pages.result == 'success') ||
        (needs.plan.outputs.deploy != 'true' && needs.plan.outputs.live != '' &&
-        (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')))
+        (github.event.schedule == '12,42 * * * *' || github.event_name == 'workflow_dispatch')))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -166,15 +183,18 @@ jobs:
           export NODE_PATH="$PWD/.work/shared/templates/minimal-lab/tests/node_modules"
           node .work/course/tests/release-browser.cjs
   legacy:
-    # Remove with the legacy path once a pipeline release is live.
-    # SANDBOX: the real steps check out the RC.4 course commit and the shared
-    # harness and run build.py live, tests/hosted.py and Chrome against the real
-    # guest. None of that exists in the sandbox. The job keeps its trigger
-    # condition and only records that it would have run. See SANDBOX.md.
+    # The original RC.4 site, the RC.6 site or a plain build of main, when no
+    # pipeline release is live. RC.4 is checked with the code that deployed it,
+    # the others with main.
+    # SANDBOX: the real steps check out the RC.4 course commit or main and the
+    # shared harness and run build.py live, tests/hosted.py, rc6_release.py and
+    # Chrome against the real guest. None of that exists in the sandbox. The job
+    # keeps its trigger condition and only records that it would have run.
+    # See SANDBOX.md.
     needs: plan
     if: >-
       needs.plan.outputs.legacy != '' && needs.plan.outputs.deploy != 'true' &&
-      (github.event.schedule == '7 6 * * 2' || github.event_name == 'workflow_dispatch')
+      (github.event.schedule == '12,42 * * * *' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

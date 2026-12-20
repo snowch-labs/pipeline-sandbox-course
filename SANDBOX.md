@@ -2,10 +2,14 @@
 
 Code under test:
 
-- the course pipeline, `snowch-labs/c-foundry` worktree at `bfd7259`:
-  `release.py`, `.github/workflows/release.yml`, `release.pin`, `RELEASE.md`;
-- the course site and builder at `fae4912`: `site/`, `course.sha256`,
+- the course pipeline, `snowch-labs/c-foundry` worktree at `babd0e4`:
+  `release.py`, `.github/workflows/release.yml`, the Pages path of
+  `.github/workflows/verify.yml`, `release.pin`, `RELEASE.md`;
+- the course site and builder at `3efa505`: `site/`, `course.sha256`,
   `build.py`, `tests/hosted.py`.
+
+The first test used older code (pipeline `bfd7259`, site `fae4912`). The
+sandbox was re-synced to the code above on 2026-12-20.
 
 The shared side is in `snowch-labs/pipeline-sandbox-shared`, which has its own
 SANDBOX.md.
@@ -25,16 +29,19 @@ The `LEGACY` home-page digests in release.py are unchanged.
 
 ## Files copied with only those substitutions
 
-`release.py`, `release.pin`, `RELEASE.md`, `build.py` (from the builder
-worktree), `tests/hosted.py` (from the builder worktree), `site/` and
-`course.sha256` (from the builder worktree, unchanged).
+`release.py` (except `WEEKLY`, deviation 7), `release.pin`, `RELEASE.md`,
+`build.py` (from the builder worktree), `tests/hosted.py` (from the builder
+worktree), `site/` and `course.sha256` (from the builder worktree,
+unchanged).
 
 ## Deviations
 
 1. `.github/workflows/release.yml`: the `legacy` job keeps its `needs` and
-   `if` but its steps are replaced by one notice. The real steps run
-   `build.py live`, `tests/hosted.py` and Chrome against the real RC.4 or
-   RC.6 guest, which the sandbox does not have.
+   `if` (with the weekly string of deviation 7) but its steps are replaced
+   by one notice. The real steps run `build.py live`, `tests/hosted.py`,
+   `rc6_release.py` and Chrome against the real RC.4 or RC.6 guest or a
+   plain build of main, which the sandbox does not have. Its timeout is 5
+   minutes instead of 30.
 2. `.github/workflows/sandbox-legacy-bootstrap.yml` is new and runs only by
    hand. c-foundry has RC.4 live before any pipeline release, and release.py
    fails on a site it does not recognise. The workflow deploys `legacy/site/`,
@@ -59,17 +66,45 @@ worktree), `tests/hosted.py` (from the builder worktree), `site/` and
    request. The owner added a minimal ruleset "Protect main" (restrict
    deletions, block force pushes, no pull request) only so that
    `GITHUB_REF_PROTECTED` is true.
-7. After the test, the two `schedule` triggers were removed from release.yml
-   so that the sandbox stays idle. It runs on a push to main or by hand.
-   During the test no scheduled run ever started (crons `17,47 * * * *` were
-   on main from 21:53 to after 23:17 UTC on 2026-12-19).
+7. Schedules. After the first test the two `schedule` triggers were removed.
+   During the first test no scheduled run ever started (crons
+   `17,47 * * * *` were on main from 21:53 to after 23:17 UTC on
+   2026-12-19). For the second test they are back from 2026-12-20 00:10 UTC:
+   the 30-minute entry `17,47 * * * *` unchanged, and the weekly entry
+   `7 6 * * 2` replaced by `12,42 * * * *` so that a "weekly" run fires
+   during the test. `release.py`'s `WEEKLY` and the two
+   `github.event.schedule == ...` conditions in release.yml use the same
+   replacement string, so release.py tells the two kinds of run apart as the
+   real code does. Both schedules are removed again at the end of the test.
+8. `.github/workflows/verify.yml` is a cut-down port of c-foundry's
+   verify.yml, for its manual Pages deployment only. It keeps the
+   `workflow_dispatch` `deploy` input, the workflow concurrency, the
+   "Save checksums", "Check the reviewed course inventory" and "Stage only
+   the verified course" steps, and the `pages` job with the
+   `c-foundry-pages` concurrency group and `release.py manual`, with only
+   the repository names changed. Dropped: the pull_request, push and
+   schedule triggers, the `rc6` input and the `rc6-source` job (RC.6 does
+   not exist here). The real build (`build.py preflight` and `live`, the
+   unit tests, the RC.4 runtime, Chrome and GCC) is replaced by a step
+   marked SANDBOX that copies `site/` byte for byte and adds three
+   placeholder files, `linux/LICENSE.txt`, `linux/guest.mjs` and
+   `linux/site/index.html`, and no `linux/release.mjs`. That is the shape
+   of a plain build that `release.py`'s `plain()` recognises.
+   `pages.sha256` is the sandbox's own pin of that build's `SHA256SUMS`,
+   not c-foundry's. The `hosted` job keeps the inventory download and reads
+   back every built file with `tests/hosted.py`'s `check`. It drops
+   `rc6_release.py current` (not copied) and the browser test.
+9. `sandbox-legacy-bootstrap.yml` still uses the old run-wide group
+   `pages-release`, which no other workflow uses any more. It is not run
+   again.
 
 ## Not exercised
 
-- Scheduled runs (the 30-minute and weekly behaviour of `failing()`): GitHub
-  started none while the crons were on main.
+- In the first test, scheduled runs: GitHub started none while the crons were
+  on main. See the second test's report for the re-try.
 - The `legacy` job's real checks of the RC.4 and RC.6 sites.
 - `tests/release-browser.cjs` and any browser test of a release.
-- The course's own CI (`verify.yml`) and the manual RC.4 and RC.6 deployments.
+- The course's own CI (the rest of `verify.yml`), the real plain build and
+  the manual RC.6 deployment.
 - The `github-pages` environment rule "main only, no reviewers": the sandbox
   uses whatever GitHub created when Pages was enabled.
