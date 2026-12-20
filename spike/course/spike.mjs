@@ -11,6 +11,9 @@ const t0 = performance.now();
 const ms = () => Math.round(performance.now() - t0);
 const result = {rt, mode, cores, shim, gcc, steps: {}, errors: [], csp: []};
 const log = text => { document.getElementById('log').textContent += text + '\n'; };
+const step = name => { result.steps[name] = ms(); console.info('SPIKE-STEP ' + name + ' ' + result.steps[name]); };
+let failed;
+const failure = new Promise((_, reject) => { failed = reject; });
 addEventListener('securitypolicyviolation', e => result.csp.push(e.violatedDirective + ' ' + e.blockedURI));
 
 function finish() {
@@ -47,14 +50,18 @@ async function main() {
   const root = new URL(`/pipeline-sandbox-shared/${rt}/site/`, location.origin).href;
   result.root = root;
   const controller = new AbortController();
-  const fail = error => { result.errors.push('runtime: ' + (error?.message || String(error))); controller.abort(); };
+  const fail = error => {
+    result.errors.push('runtime: ' + (error?.message || String(error)));
+    controller.abort();
+    failed(Error('runtime reported an error'));
+  };
   const {connect} = await import(new URL('../guest.mjs', root).href);
   let vm, guest;
   if (mode === 'restore') {
     const [{restore}, {spec}] = await Promise.all([import(root + 'runtime.mjs'), import(root + 'trial.mjs')]);
-    result.steps.imported = ms();
+    step('imported');
     const ready = await restore(root, fail, controller.signal, spec);
-    result.steps.restore_returned = ms();
+    step('restore_returned');
     result.restored = Boolean(ready);
     if (ready) ({vm, guest} = ready);
   }
@@ -62,12 +69,12 @@ async function main() {
     const loader = cores === '2' ? 'spike-loader-2core.mjs' : 'loader.mjs';
     result.loader = loader;
     const {bootProfile} = await import(root + loader);
-    result.steps.imported ??= ms();
+    if (result.steps.imported === undefined) step('imported');
     vm = await bootProfile('c-dev', root, fail, {signal: controller.signal});
-    result.steps.vm_created = ms();
+    step('vm_created');
     guest = connect(vm);
     await guest.ready;
-    result.steps.agent_ready = ms();
+    step('agent_ready');
   }
   const diag = vm.v86?.cpu?.get_diagnostics?.();
   result.execution = diag?.execution ?? null;
@@ -75,17 +82,17 @@ async function main() {
   result.parallel_requested = vm.parallel_requested ?? null;
   result.parallel_fallback = vm.parallel_fallback ?? null;
   const probe = await guest.run('nproc; grep -c ^processor /proc/cpuinfo; uname -r');
-  result.steps.first_command = ms();
+  step('first_command');
   result.guest = probe.out.trim().split('\n');
   if (gcc) {
     await vm.prepareCompiler();
-    result.steps.gcc_ready = ms();
+    step('gcc_ready');
     const built = await guest.run("printf 'int main(void){return 0;}\\n' > /tmp/a.c && gcc /tmp/a.c -o /tmp/a && /tmp/a && echo BUILT");
-    result.steps.gcc_built = ms();
+    step('gcc_built');
     result.gccOutput = (built.out + built.err).trim();
   }
   await guest.close();
 }
 
-main().then(() => window.__spike === undefined && result.crossOriginIsolated !== undefined && finish(),
+Promise.race([main(), failure]).then(() => window.__spike === undefined && result.crossOriginIsolated !== undefined && finish(),
   error => { result.errors.push(String(error?.stack || error)); finish(); });

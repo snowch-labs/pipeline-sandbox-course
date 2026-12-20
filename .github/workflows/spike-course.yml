@@ -28,12 +28,13 @@ jobs:
           persist-credentials: false
       - run: |
           set -eu
-          cp -r spike/course site
-          echo "course ${{ github.run_id }}" > site/spike-marker.txt
-          find site -type f | sort
+          rm -rf _site
+          cp -r spike/course _site
+          echo "course ${{ github.run_id }}" > _site/spike-marker.txt
+          find _site -type f | sort
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: _site
           retention-days: 1
   deploy:
     needs: stage

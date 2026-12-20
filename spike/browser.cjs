@@ -23,7 +23,10 @@ async function run(browser, name, query) {
     responses[key] = (responses[key] || 0) + 1;
   });
   page.on('requestfailed', r => failed.push(r.url() + ' ' + (r.failure()?.errorText || '')));
-  page.on('console', m => { if (['error', 'warning'].includes(m.type())) console_.push(m.text().slice(0, 300)); });
+  page.on('console', m => {
+    if (m.text().startsWith('SPIKE-STEP')) console.log(new Date().toISOString(), name, m.text());
+    else if (['error', 'warning'].includes(m.type())) console_.push(m.text().slice(0, 300));
+  });
   page.on('pageerror', e => console_.push('pageerror ' + e.message.slice(0, 300)));
   page.on('framenavigated', f => { if (f === page.mainFrame()) navigations.push(f.url()); });
   const started = Date.now();
@@ -32,7 +35,7 @@ async function run(browser, name, query) {
   docHeaders = nav && {status: nav.status(), coop: nav.headers()['cross-origin-opener-policy'] || null,
     coep: nav.headers()['cross-origin-embedder-policy'] || null};
   let spike;
-  while (Date.now() - started < 14 * 60 * 1000) {
+  while (Date.now() - started < 9 * 60 * 1000) {
     try { spike = await page.evaluate(() => window.__spike); } catch { spike = undefined; }
     if (spike) break;
     await new Promise(r => setTimeout(r, 2000));
