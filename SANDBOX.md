@@ -94,7 +94,13 @@ unchanged).
    not c-foundry's. The `hosted` job keeps the inventory download and reads
    back every built file with `tests/hosted.py`'s `check`. It drops
    `rc6_release.py current` (not copied) and the browser test.
-9. `sandbox-legacy-bootstrap.yml` still uses the old run-wide group
+9. `.github/workflows/sandbox-attest-probe.yml` is new, sandbox only, and
+   runs only by hand. For one shared release it runs release.py's own
+   `attested()` (the plan filter) and `attest()` on the two files on a
+   GitHub runner, and prints gh's real stderr, the unfiltered attestation
+   lookup and whether `attest()` counts the answer as a definite verdict.
+   It deploys nothing and saves no cache.
+10. `sandbox-legacy-bootstrap.yml` still uses the old run-wide group
    `pages-release`, which no other workflow uses any more. It is not run
    again.
 

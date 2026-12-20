@@ -1,0 +1,68 @@
+name: SANDBOX attestation probe
+# SANDBOX ONLY. Not part of the code under test. Downloads the two files of a
+# shared release and runs release.py's own lookups on them on a GitHub runner:
+# the plan filter (attested), the same lookup without the predicate filter, and
+# attest(), which says whether gh's answer counts as a definite verdict. It
+# deploys nothing and writes no cache. See SANDBOX.md.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Shared release tag
+        required: true
+        type: string
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Run release.py's attestation checks on the release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh --version
+          python3 -B - <<'EOF'
+          import base64, json, os, subprocess, tempfile
+          from pathlib import Path
+          import release
+          tag = os.environ['TAG']
+          row = next(r for r in release.releases() if r.get('tag_name') == tag)
+          commit = release.tagged(tag)
+          print('tag', tag, 'commit', commit, 'draft', row.get('draft'), 'author', row['author']['login'])
+          with tempfile.TemporaryDirectory() as temp:
+              for a in row['assets']:
+                  digest = a['digest'].removeprefix('sha256:')
+                  print('==', a['name'], digest)
+                  try:
+                      release.attested(dict(name=a['name'], sha256=digest))
+                      print('plan filter: provenance attestation found')
+                  except release.Skip as error:
+                      print('plan filter: SKIP', error)
+                  found = release.api(f'repos/{release.SHARED}/attestations/sha256:{digest}?per_page=100')
+                  kinds = [json.loads(base64.b64decode(x['bundle']['dsseEnvelope']['payload'])).get('predicateType')
+                           for x in (found or {}).get('attestations', [])]
+                  print('unfiltered lookup:', 'HTTP 404' if found is None else kinds)
+                  path = Path(temp)/a['name']
+                  release.download(a['browser_download_url'], path, a['size'])
+                  result = subprocess.run(['gh', 'attestation', 'verify', str(path), '--repo', release.SHARED,
+                                           '--cert-identity', release.SIGNER, '--source-ref', release.SOURCE_REF,
+                                           '--source-digest', commit, '--deny-self-hosted-runners'],
+                                          capture_output=True, text=True)
+                  print('gh exit', result.returncode)
+                  print('gh stderr:', result.stderr.strip())
+                  try:
+                      release.attest(path, commit)
+                      print('attest(): VERIFIED')
+                  except release.Unattested as error:
+                      print('attest(): UNATTESTED (definite verdict):', error)
+                  except release.Transient as error:
+                      print('attest(): TRANSIENT (no verdict):', error)
+          EOF
