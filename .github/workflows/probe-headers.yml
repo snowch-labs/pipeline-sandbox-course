@@ -1,0 +1,15 @@
+name: Probe headers
+on:
+  push:
+    branches: [probe-headers]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          u=https://snowch-labs.github.io/c-foundry/review/source-supplement.tar
+          echo "== browser-like"; curl -sS -o /dev/null -D - -H 'Accept-Encoding: gzip, deflate, br, zstd' "$u"
+          echo "== identity"; curl -sS -o /dev/null -D - "$u"
+          echo "== release.json"; curl -sS https://snowch-labs.github.io/c-foundry/linux/release.json | head -c 600
