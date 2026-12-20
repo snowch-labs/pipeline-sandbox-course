@@ -235,7 +235,7 @@ async function phaseQuota() {
 
 async function main() {
   out({start: true, site: SITE, playwright: require('playwright/package.json').version});
-  const phases = {c: phaseC, b: phaseB, after: phaseAfter, offline: async () => { await offlineC(); await offlineB(); }, quota: phaseQuota};
+  const phases = {c: phaseC, b: phaseB, after: phaseAfter, offline: async () => { await offlineC(); await offlineB(); }, quota: phaseQuota, none: async () => {}};
   for (const name of PHASE.split(',')) await phases[name]();
   out({end: true});
 }

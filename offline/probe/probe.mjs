@@ -3,8 +3,12 @@
 //  - local(port, path): can this page reach a runtime on http://127.0.0.1:<port>/ (fact 7)?
 //  - asset(url): can this page read a GitHub release asset with fetch (fact 8)?
 const short = (e) => String(e?.message || e).slice(0, 300);
+// Each probe gives up after 20 s, for example while a permission prompt waits.
+const limit = (promise, ms = 20000) => Promise.race([promise,
+  new Promise((resolve) => setTimeout(() => resolve({timeout: 'no answer in ' + ms / 1000 + ' s'}), ms))]);
 
-async function tryFetch(url, init) {
+function tryFetch(url, init) { return limit(fetchOnce(url, init)); }
+async function fetchOnce(url, init) {
   try {
     const response = await fetch(url, init);
     const out = {ok: response.ok, status: response.status, type: response.type, url: response.url,
@@ -40,11 +44,9 @@ window.probe = {
     const out = {page: location.href, secure: isSecureContext, base};
     out.fetchCors = await tryFetch(base + 'c-dev.json');
     out.fetchNoCors = await tryFetch(base + 'c-dev.json', {mode: 'no-cors'});
-    try {
-      const m = await import(base + 'offline-lib.mjs');
-      out.moduleImport = {ok: true, exports: Object.keys(m).length};
-    } catch (e) { out.moduleImport = {error: short(e)}; }
-    out.frame = await frame(base + 'start.html' + (boot ? '?boot=1' : '?boot=0'), boot ? 300000 : 20000);
+    out.moduleImport = await limit(import(base + 'offline-lib.mjs').then(
+      (m) => ({ok: true, exports: Object.keys(m).length}), (e) => ({error: short(e)})));
+    out.frame = await frame(base + 'start.html' + (boot ? '?boot=1' : '?boot=0'), boot ? 120000 : 20000);
     return out;
   },
   async asset(url, read = true) {
