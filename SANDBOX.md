@@ -74,10 +74,11 @@ unchanged).
    entry `17,47 * * * *` unchanged, and the weekly entry `7 6 * * 2`
    replaced by `12,42 * * * *` so that a "weekly" run could fire during the
    test. `release.py`'s `WEEKLY` and the two `github.event.schedule == ...`
-   conditions in release.yml used the same replacement string. No scheduled run started in that window
-   either (six 30-minute and five "weekly" slots), while a Blocked state
-   (`release.pin` set to the unpublished `v0.1.0-rc.99`) was held from 00:35
-   to 00:47 and from 00:51 to 01:27.
+   conditions in release.yml used the same replacement string. No
+   scheduled run started in that window either: three 30-minute slots
+   (00:17, 00:47, 01:17) and three "weekly" slots (00:12, 00:42, 01:12).
+   A Blocked state (`release.pin` set to the unpublished `v0.1.0-rc.99`)
+   was held from 00:35 to 00:47 and from 00:51 to 01:26.
    Both are back to the code under test now, without the schedules.
 8. `.github/workflows/verify.yml` is a cut-down port of c-foundry's
    verify.yml, for its manual Pages deployment only. It keeps the
