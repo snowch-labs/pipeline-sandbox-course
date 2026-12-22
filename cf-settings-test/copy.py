@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = '756f95bb0c05e4b419aae0e3f947738f94a7b430'  # c-foundry pull request 28
+COMMIT = 'c1373a841088009e8a4746909cb3d1223864c0b8'  # c-foundry pull request 28
 NAME = 'cf-settings-copy'
 VERSION = 'v0.2.0-rc.2'
 HERE = Path(__file__).resolve().parent

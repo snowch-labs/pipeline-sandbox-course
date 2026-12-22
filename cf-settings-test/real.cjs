@@ -98,9 +98,25 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
     await page.fill('[data-code]', code);
     await build('after the stop, with a new start of Linux');
     assert.match(await page.textContent('[data-output]'), /Hello, C!/);
-    // Lesson 1.3 always uses GCC, and Settings says so.
+    // A new page: Stop while Linux starts, then build at once. The late stop of the
+    // first start must not take the Linux of the second build.
+    await page.goto(ROOT + 'chapters/first-program/lesson-1/');
+    await idle();
+    await page.locator('[data-build]').tap();
+    await page.waitForFunction(() => /Starting Linux|Linux is starting/i.test(document.querySelector('[data-status]').textContent), null, {timeout: 60_000});
+    await page.evaluate(() => window.cFoundryCodeRunner.release());
+    await idle();
+    say(`stopped in the start: ${await text('[data-status]')}`);
+    await build('built at once after that stop');
+    assert.equal(await outcome(), 'done');
+    assert.match(await page.textContent('[data-output]'), /Hello, C!/);
+    // Lesson 1.3 always uses GCC. The lesson says so when TinyCC is chosen, and so does Settings.
     await page.goto(ROOT + 'chapters/first-program/lesson-3/');
     await idle();
+    assert.equal(await page.locator('[data-uses-gcc]').count(), 0);
+    await choose('compiler', 'tinycc');
+    assert.equal(await text('[data-uses-gcc]'), 'This lesson uses GCC, not TinyCC, for its messages.');
+    await picture('uses-gcc');
     assert.match(await text('#settings-compiler'), /This lesson always uses GCC/);
     assert.deepEqual(errors, []);
     console.log(`PASS ${engine} ${width}: the copy with Settings`);
