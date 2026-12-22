@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = '8d1a2acda34e14b381adca16234a94e791048766'  # c-foundry pull request 30
+COMMIT = '938f2988bfab28277423ddb3d5de1a17c2668e29'  # c-foundry pull request 30
 NAME = 'steps-live-copy'
 VERSION = 'v0.2.0-rc.2'
 HERE = Path(__file__).resolve().parent

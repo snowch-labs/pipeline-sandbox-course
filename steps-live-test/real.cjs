@@ -123,7 +123,7 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
       assert.equal(source.split(old).length, 2);
       return source.replace(old, fresh);
     }, faulty);
-    for (const item of [{name: 'as given', replace: [], hint: 'Output should be First, then Second.'}, ...attempts]) {
+    for (const item of [{name: 'as given', replace: [], hint: 'Output should be Ready, then Set, then Go.'}, ...attempts]) {
       await page.fill('[data-code]', change(item.replace));
       await build(`attempt, ${item.name}`);
       const words = await text('[data-fix-feedback]');
