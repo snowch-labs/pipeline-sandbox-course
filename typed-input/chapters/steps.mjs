@@ -114,7 +114,14 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
 
   // A pinned place never reaches under a phone's keyboard, and it shows the
   // field while the program waits.
+  // The page stays as tall as the tallest window at this width. If it shrank
+  // with the window, WebKit would cut the scroll position to the short page
+  // when the window grows again, and the page would jump.
+  let tall = 0, broad = 0;
   function follow() {
+    tall = Math.max(view.innerWidth === broad ? tall : 0, view.innerHeight);
+    broad = view.innerWidth;
+    root.style.setProperty('--tall', tall + 'px');
     root.style.setProperty('--seen', Math.round(view.visualViewport?.height ?? view.innerHeight) + 'px');
     if (waiting && stays()) lesson.input?.reveal();
   }

@@ -53,7 +53,7 @@
 }
 @media(min-width:48rem){
 /* The page stays as tall as the screen, so it never slides when a step gets shorter. */
-.is-pinned{display:grid!important;min-height:100vh;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1rem;align-items:start}
+.is-pinned{display:grid!important;min-height:var(--tall,100vh);grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1rem;align-items:start}
 .is-pinned .steps-bench{position:sticky;top:.5rem;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;padding:.7rem}
 /* The pinned column has the whole height to itself. */
 .is-pinned .steps-bench{grid-column:1;grid-row:1/span 3}
