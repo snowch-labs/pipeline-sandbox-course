@@ -1,5 +1,5 @@
-name: Copy of a lesson in steps
-# A copy of C Foundry from an open pull request, for trying lesson 1.2 in steps
+name: Copy of the lessons in steps
+# A copy of C Foundry from an open pull request, for trying its ten lessons in steps
 # on a phone and in three browsers. Not a course. steps-live-test/copy.py makes
 # the files in steps-live/ and names the commit.
 # Run by hand. It serves everything that the typed input workflow serves too
@@ -52,7 +52,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}steps-live/chapters/first-program/lesson-2/
+      url: ${{ steps.deploy.outputs.page_url }}steps-live/
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
@@ -61,7 +61,7 @@ jobs:
     needs: [stage, deploy]
     if: ${{ !cancelled() && needs.stage.result == 'success' && (needs.deploy.result == 'success' || !inputs.deploy) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     permissions:
       contents: read
     strategy:
@@ -105,7 +105,9 @@ jobs:
           part node steps-live-test/apart.cjs
           part node steps-live-test/real.cjs gcc 390 shots
           part node steps-live-test/real.cjs tinycc 820 shots
-          for group in lesson places early saved repeat quiet motion whole; do
+          part node steps-live-test/ten.cjs gcc 390 shots
+          part node steps-live-test/ten.cjs tinycc 820 shots
+          for group in lesson places early saved repeat quiet motion whole ten fits kept; do
             part env ONLY=$group node steps-live-test/from-course/steps-browser.cjs
           done
           grep -E "^(PASS|FAILED)" try.txt

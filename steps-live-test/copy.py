@@ -14,9 +14,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = '8560475200fc5649985bc354db3fce64555006c6'  # c-foundry pull request 29
+COMMIT = '8778b46066f47021e90936bb11cf659d600a094c'  # c-foundry pull request 30
 NAME = 'steps-live-copy'
-VERSION = 'v0.2.0-rc.1'
+VERSION = 'v0.2.0-rc.2'
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / 'steps-live'
 NOTE = ('<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. '
@@ -50,12 +50,13 @@ def main(checkout):
     change(OUT / 'app.mjs',
            ("  appId: 'c-foundry',\n", f"  appId: '{NAME}',\n", 1),
            ("  runner: {\n", "  runner: {\n    globalName: 'cFoundryCodeRunner',\n", 1),
-           # No saving of Linux: the saved copy belongs to the course.
-           ("    mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, after: '#offline-status'});\n    nameSourceFiles();\n", '', 1),
-           ("'Lesson pages need a connection. Saving Linux below keeps it on this device, so it does not download again.'",
+           # No saving of Linux: the saved and kept copies belong to the course.
+           ("    linux = mountRuntimeOffline({runtime, label, ...RUNTIME_OFFLINE, appId: shell.appId, after: '#offline-status',\n"
+            "      offerAfter: afterOutput, text: OFFER, storage, stop: () => runner.release()});\n", '', 1),
+           ("'Lesson pages need a connection, even with Linux saved.'",
             "'This copy for testing needs a connection. It does not save Linux, and it does not use a saved one.'", 1))
     change(OUT / 'home.mjs', ("'c-foundry:pilot:'", f"'{NAME}:pilot:'", 1))
-    change(OUT / 'chapters/pilot.mjs', ("'c-foundry:", f"'{NAME}:", 6))
+    change(OUT / 'chapters/pilot.mjs', ("'c-foundry:", f"'{NAME}:", 5))
     change(OUT / 'machine.mjs',
            ("'c-foundry:compiler'", f"'{NAME}:compiler'", 1),
            # Its own frame: the runtime's own frame would use the course's saved Linux.

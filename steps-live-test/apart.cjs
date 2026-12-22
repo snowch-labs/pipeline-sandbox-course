@@ -36,7 +36,7 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', CACHE = 'runtime ' + R
       const work = {
         'c-foundry:pilot:first-program-2': '{"form":2,"mode":"fix","code":"mine","fix":"mine too","choice":"Yes","marked":true,"opened":true,"done":true}',
         'c-foundry:pilot:first-program-1': '{"done":true}', 'c-foundry:compiler': 'tinycc', 'c-foundry:edits-said': '1',
-        'c-foundry:code-runner-intro:1': '1', '/c-foundry/:header-theme': 'dark',
+        'c-foundry:code-runner-intro:2': '1', '/c-foundry/:header-theme': 'dark',
       };
       for (const key in work) localStorage.setItem(key, work[key]);
       const manifest = await (await fetch(base + 'offline-manifest.json')).json();
@@ -69,16 +69,24 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', CACHE = 'runtime ' + R
       if (!uses.some(use => use[2] === 'setItem' && /intro/.test(use[3]))) await back.click();
       await idle();
     };
+    const settings = async (selector) => {
+      await page.locator('#app-status-open').click();
+      if (selector) await page.check(selector);
+      // Settings offers no saving here, and says so.
+      assert.match(await page.textContent('#offline-status'), /does not save Linux, and it does not use a saved one/);
+      assert.equal(await page.locator('#runtime-save, #runtime-status').count(), 0);
+      await page.locator('[data-status-close]').click();
+    };
     await page.goto(LESSON);
     await idle();
     assert.equal(await page.locator('[data-step=read] .step-title button').getAttribute('aria-expanded'), 'true', 'the work of the course is not shown here');
-    assert.equal(await page.locator('[data-compiler]').isChecked(), false);
+    assert.equal(await page.isChecked('#settings-compiler input[value=gcc]'), true, 'nor its compiler');
     await page.check('input[value=No]');
     await page.locator('[data-next=run]').click();
     await page.waitForTimeout(900);
     await build();
     assert.equal((await page.textContent('[data-output]')).trimEnd(), 'First\nSecond', await page.textContent('[data-status]'));
-    await page.locator('[data-compiler]').check();
+    await settings('#settings-compiler input[value=tinycc]');
     await build();
     await page.locator('[data-next=why]').click();
     await page.waitForTimeout(900);
@@ -87,12 +95,8 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', CACHE = 'runtime ' + R
     await page.fill('[data-code]', (await page.inputValue('[data-code]')).replace('    return 0;\n', ''));
     await build();
     assert.match(await page.textContent('[data-fix-feedback]'), /^Fixed\./);
-    await page.locator('#header-theme-toggle').click();
-    // App status offers no saving here, and says so.
-    await page.locator('#app-status-open').click();
-    assert.match(await page.textContent('#offline-status'), /does not save Linux, and it does not use a saved one/);
-    assert.equal(await page.locator('#runtime-save, #runtime-status').count(), 0);
-    await page.locator('[data-status-close]').click();
+    await settings('#settings-theme input[value=light]');
+    assert.equal(await page.locator('.runtime-offer').count(), 0, 'no offer to save');
     await page.goto(ROOT);
     assert.equal(await page.locator('.home-lessons li.is-done').count(), 1, 'only the work in the copy counts');
     await page.goto(LESSON);

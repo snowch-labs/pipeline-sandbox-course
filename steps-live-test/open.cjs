@@ -3,7 +3,7 @@
 // machine under their live addresses. Without them, the live pages are used.
 const page = require('../typed-input-test/page.cjs');
 const ROOT = 'https://snowch-labs.github.io/pipeline-sandbox-course/steps-live/';
-const RUNTIME = 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/';
+const RUNTIME = 'https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.2/';
 async function launch() {
   const opened = await page.launch();
   return {

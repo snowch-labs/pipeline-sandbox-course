@@ -61,7 +61,11 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     await step('read');
     await page.locator('.lesson-choice').first().tap();
     await next('run');
-    if (compiler === 'tinycc') await page.locator('[data-compiler]').check();
+    if (compiler === 'tinycc') {
+      await page.locator('#app-status-open').tap();
+      await page.locator('#settings-compiler input[value=tinycc]').check();
+      await page.locator('[data-status-close]').tap();
+    }
     // The first build of a first visit shows the introduction, with the source links.
     const start = Date.now();
     await page.locator('[data-build]').tap();
@@ -92,7 +96,7 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     await idle();
     say(`first build with the start of Linux: ${Date.now() - start} ms, ${await text('[data-status]')}`);
     assert.equal(await page.textContent('[data-output]').then(out => out.trimEnd()), 'First\nSecond');
-    assert.match(await text('[data-status]'), /^(Built and ran the current source\.)?$/);
+    assert.match(await text('[data-status]'), compiler === 'tinycc' ? /^(Built with TinyCC and ran the current source\.)?$/ : /^(Built and ran the current source\.)?$/);
     assert.equal(await result('run'), 'It ended with: Second');
     await straight();
     await picture('ran');
@@ -136,13 +140,18 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     }
     await picture('fixed');
     const fixed = await code(), running = await boots();
-    // The next lesson, in the long form, uses the same Linux. Back comes to the same step.
+    // The next lesson uses the same Linux. Back comes to the same step.
     await page.locator('.lesson-pager a[rel=next]').tap();
     await page.waitForURL(ROOT + 'chapters/first-program/lesson-3/');
     await idle();
+    await step('run');
     await build('lesson 1.3');
     assert.match(await page.textContent('[data-output]'), /Count: 3\nProgress: 100%/);
     assert.equal(await boots(), running, 'one Linux for the course');
+    // Back goes to the lesson's first step, and then to the lesson before.
+    await page.goBack();
+    await rest();
+    assert.equal(await page.locator('[data-step=read] .step-title button').getAttribute('aria-expanded'), 'true');
     await page.goBack();
     await page.waitForURL(url => url.pathname.endsWith('/lesson-2/'));
     await idle();
