@@ -87,12 +87,16 @@ int main(void) {
   await page.evaluate(()=>document.activeElement.blur());await keyboard(false);
   await tap('check','[data-check]');await until(/Fixed\./,'[data-fix-feedback]');await page.waitForTimeout(300);
   await need('the result','[data-fix-feedback]>strong');await need('the end','[data-donebar]');
-  sum.page=Math.round(await page.evaluate(()=>window.moved));sum.distance=Math.round(sum.distance);assert.deepEqual(t.seen.errors,[]);
+  sum.page=Math.round(await page.evaluate(()=>window.moved));
+  // The part that no tap on Next asked for. The long page has no Next, so only this part can be compared with it.
+  sum.unasked=sum.page-(sum.titles||[]).reduce((n,by)=>n+Math.abs(by),0);sum.distance=Math.round(sum.distance);assert.deepEqual(t.seen.errors,[]);
   rows.push(sum);console.log(JSON.stringify(sum));if(process.env.LOG)for(const l of log)console.log('   ',l.join(' | '));await t.ctx.close();
  }
  if(process.env.CHECK)for(const width of widths){const by=Object.fromEntries(rows.filter(r=>r.width===width).map(r=>[r.way,r])),best=width<768?by.moves:by.stays;
   assert.ok(best.gestures*2<=by.page.gestures&&best.distance*2<=by.page.distance,`${width} px: half the scrolling of the long page, or less`);
-  assert.equal(best.back,0,`${width} px: no scrolling back up`);assert.ok(best.page<by.page.page,`${width} px: the page moves less by itself`);
+  assert.equal(best.back,0,`${width} px: no scrolling back up`);assert.ok(best.unasked<by.page.unasked,`${width} px: the page moves less without a tap on Next: ${best.unasked} and ${by.page.unasked}`);
+  // On a tablet that is the move to the question and back. WebKit once added a jump of 472 px when the keyboard closed.
+  if(width===820)assert.ok(best.unasked<600,`${width} px: no jump when the keyboard closes: ${best.unasked}`);
   // On a phone, Next moves the next title no more than half of the screen, and to the fix no more than the screen less its title.
   if(width<768){const [run,why,fix]=best.titles.map(Math.abs),screen={320:640,390:844,430:932}[width];assert.ok(Math.max(run,why)<screen/2&&fix<screen*.9,`${width} px: the next title stays near the tap: ${best.titles}`);}console.log('PASS less jumping',width);}
  await browser.close();process.exit(0);
