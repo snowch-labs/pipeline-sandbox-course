@@ -2,7 +2,7 @@
 // the field and Enter, Stop with the program controls, and everything in view
 // above a phone's keyboard. page.cjs says which page it opens.
 //   node layout.cjs [WIDTHS] [SHOTDIR] [PREFIX]     THEMES=light,dark
-const {assert,engine,launch,open,L}=require('./page.cjs');
+const {assert,engine,launch,open,fail,L}=require('./page.cjs');
 const widths=(process.argv[2]||'320,390,430,820').split(',').map(Number),shots=process.argv[3],prefix=process.argv[4]||'after';
 const themes=(process.env.THEMES||'light,dark').split(',');
 // Everything the checks need, measured in one go.
@@ -103,4 +103,4 @@ const measure=page=>page.evaluate(()=>{
   await t.ctx.close();console.log('PASS',engine,'layout',width,theme);
  }
  await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

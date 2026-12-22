@@ -3,7 +3,7 @@
 //   node faults.cjs fail|stall|slow [SECONDS]
 // fail: one disk file answers 503 after Linux has started. stall: it never
 // answers. slow: the fast start is not available, so Linux boots normally.
-const {assert,launch,open,L}=require('./page.cjs');
+const {assert,launch,open,fail,L}=require('./page.cjs');
 const [kind='fail',seconds='45']=process.argv.slice(2);
 (async()=>{
  const browser=await launch(),{own}=browser,t=await open(browser,{width:390,compiler:'gcc',at:process.env.AT||''}),{page}=t;
@@ -20,4 +20,4 @@ const [kind='fail',seconds='45']=process.argv.slice(2);
  }
  console.log(JSON.stringify({kind,hit,files:own.seen.filter(p=>/runtime-linux/.test(p)).length,blocks:own.seen.filter(p=>/\d+\.bin$/.test(p)).length,end:last,errors:t.seen.errors.slice(0,3)}));
  await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

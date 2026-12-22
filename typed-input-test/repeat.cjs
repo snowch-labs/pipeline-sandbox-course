@@ -2,7 +2,7 @@
 // Nothing else that this site keeps in the browser changes, and Linux runs on.
 // page.cjs says which page it opens.
 //   node repeat.cjs [WIDTH] [SHOTDIR]
-const {assert,engine,launch,open,L,KEY}=require('./page.cjs');
+const {assert,engine,launch,open,fail,L,KEY}=require('./page.cjs');
 const width=+(process.argv[2]||390),shots=process.argv[3];
 const FIX=`#include <stdio.h>
 
@@ -83,4 +83,4 @@ int main(void) {
  await again.tap();await page.reload();await t.ready();assert.deepEqual(await state(),fresh);
  assert.deepEqual(seen.errors,[]);assert.deepEqual(seen.failed,[]);
  console.log('PASS',engine,'repeat',width,'Linux in a frame:',linux,'first build and run after a fresh start:',ms,'ms');await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

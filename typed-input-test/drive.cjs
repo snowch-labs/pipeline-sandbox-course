@@ -3,16 +3,16 @@
 //   ALL=1 tries every wrong attempt and fix.
 //   FIRST=1 keeps the introduction of a first visit.
 // page.cjs says which page it opens, and in which browser.
-const {assert,engine,launch,open,L}=require('./page.cjs');
+const {assert,engine,launch,open,fail,L}=require('./page.cjs');
 const first=Boolean(process.env.FIRST);
 const [comp='tinycc',width='390',shots]=process.argv.slice(2);const W=+width,OUT=(shots||'.')+'/';
 (async()=>{
  const browser=await launch(),{own}=browser;
  // What the live C Foundry course keeps in this browser, on the same site.
  const kept={'c-foundry:pilot:values-2':'{"done":true}','c-foundry:compiler':'tinycc'};
- const {page,seen,stuck,height:H,shot:take}=await open(browser,{width:W,compiler:comp,first,kept});const {errors,during,failed}=seen;
+ const {page,seen,height:H,shot:take}=await open(browser,{width:W,compiler:comp,first,kept});const {errors,during,failed}=seen;
  const status=()=>page.textContent(L+'[data-status]'),out=()=>page.textContent(L+'[data-output]');
- const until=async(re,name)=>{const t=Date.now();await page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+'[data-status]',re.source],{timeout:240000,polling:20}).catch(async e=>{await stuck();throw e});console.log(`${engine} ${comp} ${W} ${name}: ${Date.now()-t} ms  | ${await status()}`)};
+ const until=async(re,name)=>{const t=Date.now();await page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+'[data-status]',re.source],{timeout:240000,polling:20});console.log(`${engine} ${comp} ${W} ${name}: ${Date.now()-t} ms  | ${await status()}`)};
  const shot=async(name,sel)=>{if(!shots)return;await take(`${OUT}${name}-${W}.png`);if(sel)await take(`${OUT}${name}-part-${W}.png`,sel)};
  const overflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no sideways scroll');
  const F=L+'.program-row input';const enter=async(t,tap)=>{await page.fill(F,t);tap?await page.tap(L+'.program-enter'):await page.press(F,'Enter')};
@@ -116,4 +116,4 @@ int main(void) {
  console.log('failed requests',JSON.stringify(failed));console.log('errors during screenshots',JSON.stringify([...new Set(during)]));
  console.log('errors',JSON.stringify(errors));assert.deepEqual(errors,[]);console.log('PASS',engine,comp,W,first?'first visit':'');
  await browser.close();process.exit(0);
-})().catch(e=>{console.error('FAIL',e);process.exit(1)});
+})().catch(fail);

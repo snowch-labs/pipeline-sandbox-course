@@ -11,7 +11,7 @@
 // takes half of the screen while the program waits or the code is edited, and
 // 40% on a tablet. The first screen starts at the lesson's title, so the
 // prototype's own notes do not count.
-const {assert,launch,open,L}=require('./page.cjs');
+const {assert,launch,open,fail,L}=require('./page.cjs');
 const widths=(process.argv[2]||'390,820').split(',').map(Number),ways=(process.argv[3]||'page,moves,stays').split(',');
 const FIXED=`#include <stdio.h>
 
@@ -100,4 +100,4 @@ int main(void) {
   // On a phone, Next moves the next title no more than half of the screen, and to the fix no more than the screen less its title.
   if(width<768){const [run,why,fix]=best.titles.map(Math.abs),screen={320:640,390:844,430:932}[width];assert.ok(Math.max(run,why)<screen/2&&fix<screen*.9,`${width} px: the next title stays near the tap: ${best.titles}`);}console.log('PASS less jumping',width);}
  await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

@@ -3,7 +3,7 @@
 // stand-in, and the glide to the next step.
 // page.cjs says which page it opens.
 //   node quiet.cjs [WIDTHS] [SHOTDIR]
-const {assert,engine,launch,open,L}=require('./page.cjs');
+const {assert,engine,launch,open,fail,L}=require('./page.cjs');
 const widths=(process.argv[2]||'320,390,820').split(',').map(Number),shots=process.argv[3];
 const OFFER='Builds are slow on this device. Switch to the faster compiler? It gives fewer warnings.',WARNING='Use trusted code only. Keep secrets out of the guest.';
 (async()=>{
@@ -91,4 +91,4 @@ const OFFER='Builds are slow on this device. Switch to the faster compiler? It g
   console.log('PASS',engine,'quiet',width,JSON.stringify(ends));
  }
  await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

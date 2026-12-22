@@ -3,7 +3,7 @@
 // page.cjs says which page it opens.
 //   node steps.cjs [WIDTHS] [SHOTDIR]     THEMES=light,dark
 // ALL=1 tries each way at every width, not only at 390 and 820.
-const {assert,engine,launch,open,L}=require('./page.cjs');
+const {assert,engine,launch,open,fail,L}=require('./page.cjs');
 const widths=(process.argv[2]||'320,390,430,820').split(',').map(Number),shots=process.argv[3];
 const themes=(process.env.THEMES||'light,dark').split(',');
 const KEY='typed-input-prototype:pilot:lesson-1-steps';
@@ -79,4 +79,4 @@ const KEY='typed-input-prototype:pilot:lesson-1-steps';
  assert.equal(await page.locator('details[data-step][open]').count(),4);for(const s of ['[data-code]','[data-choices]','[data-output]','[data-explain]','[data-fix-goal]','[data-fix-source]'])assert.ok(await page.isVisible(s),'without scripts: '+s);
  assert.equal(await page.isVisible('[data-next]'),false);if(shots)await page.screenshot({path:shots+'/no-scripts-390.png',fullPage:true});
  console.log('PASS',engine,'steps without scripts');await browser.close();process.exit(0);
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(fail);

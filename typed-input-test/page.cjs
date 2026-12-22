@@ -44,6 +44,8 @@ async function launch(){
 }
 // A page as a learner's phone or tablet opens it. at: the rest of the address.
 // size: a height other than the usual one. kept: what other pages on this site have saved.
+// When a test fails, say what the page was doing.
+let report=null;const fail=async e=>{await report?.();console.error('FAIL',e);process.exit(1);};
 async function open({b},{width,compiler='tinycc',first=false,theme='light',kept={},at='',size,motion='reduce'}){
  const height=size??HEIGHTS[width];
  const ctx=await b.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:true,colorScheme:theme,reducedMotion:motion,...(process.env.FONT?{bypassCSP:true}:{}),...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
@@ -60,13 +62,14 @@ async function open({b},{width,compiler='tinycc',first=false,theme='light',kept=
  await page.goto(PAGE+at);assert.equal(await page.title(),at.startsWith('steps')?'Prototype: a lesson in steps (not a course)':'Prototype: typed input (not a course)');
  const ready=()=>page.waitForFunction(()=>document.querySelector('[data-build]').getAttribute('aria-disabled')==='false');await ready();
  if(process.env.FONT){await page.addStyleTag({content:`body,button,input,summary,h1,h2{font-family:"${process.env.FONT}"!important}`});await page.waitForTimeout(100);}
- // What there is to see when a wait times out: the page's words, how long each open request has waited, and what failed.
+ // What there is to see when a test fails: the page's words, how long each open request has waited, and what failed.
  const stuck=async()=>console.log('STUCK after '+Math.round((Date.now()-start)/1000)+' s:',JSON.stringify({pending:[...open].map(([r,at])=>[r.url(),Math.round((Date.now()-at)/1000)+' s']),lost,failed:seen.failed,errors:seen.errors,
   ...await page.evaluate(()=>({status:document.querySelector('[data-status]').textContent,runner:document.querySelector('#code-runner-summary')?.textContent,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.innerText.slice(0,200))})).catch(e=>({page:String(e)}))}));
+ report=stuck;
  const text=s=>page.textContent(L+s);
  // visible: the words on screen; spoken: all the words, with those for a screen reader only.
- const until=(re,s='[data-status]')=>page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+s,re.source],{timeout:240000,polling:20}).catch(async e=>{await stuck();throw e;});
+ const until=(re,s='[data-status]')=>page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+s,re.source],{timeout:240000,polling:20});
  const shot=async(file,sel)=>{await page.waitForTimeout(100);seen.shooting=true;await (sel?page.locator(sel):page).screenshot({path:file});await page.waitForTimeout(100);seen.shooting=false;};
- return {page,ctx,seen,stuck,width,height,text,until,shot,ready,field:L+'.program-row input'};
+ return {page,ctx,seen,width,height,text,until,shot,ready,field:L+'.program-row input'};
 }
-module.exports={assert,engine,launch,open,L,KEY};
+module.exports={assert,engine,launch,open,fail,L,KEY};
