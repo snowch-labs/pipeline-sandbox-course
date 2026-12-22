@@ -11,9 +11,14 @@ on:
         description: Deploy the pages first
         type: boolean
         default: true
+      saving:
+        description: Only test saving, with this commit of the course (40 characters). Deploys nothing
+        type: string
+        default: ''
 permissions: {}
 jobs:
   stage:
+    if: inputs.saving == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -40,7 +45,7 @@ jobs:
           path: _site
           retention-days: 7
   deploy:
-    if: inputs.deploy
+    if: inputs.deploy && inputs.saving == ''
     needs: stage
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -134,9 +139,12 @@ jobs:
         with:
           node-version: '24'
       - name: Get the course and the runtime release
+        env:
+          NAMED: ${{ inputs.saving }}
         run: |
           set -euo pipefail
-          commit=$(sed -n "s/^COMMIT = '\([0-9a-f]\{40\}\)'.*/\1/p" cf-settings-test/copy.py)
+          commit=${NAMED:-$(sed -n "s/^COMMIT = '\([0-9a-f]\{40\}\)'.*/\1/p" cf-settings-test/copy.py)}
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           git init -q "$RUNNER_TEMP/course"
           git -C "$RUNNER_TEMP/course" fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$commit"
           git -C "$RUNNER_TEMP/course" checkout -q FETCH_HEAD
