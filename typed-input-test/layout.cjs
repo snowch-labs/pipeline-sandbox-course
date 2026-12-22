@@ -14,10 +14,12 @@ const measure=page=>page.evaluate(()=>{
  const contrast=e=>{if(!e)return 0;const a=lum(getComputedStyle(e).color),b=lum(back(e));return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
  // One line of text gives one height of client rectangle.
  const lines=e=>new Set([...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).flatMap(n=>{const g=document.createRange();g.selectNodeContents(n);return [...g.getClientRects()].map(b=>Math.round(b.top/6))})).size;
+ // The lines a sentence takes, and the words on its last line.
+ const ending=e=>{const t=e.firstChild,tops=[...t.data.matchAll(/\S+/g)].map(m=>{const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);return Math.round(g.getBoundingClientRect().top)});return {lines:new Set(tops).size,words:tops.filter(y=>y===tops.at(-1)).length}};
  const inner=form&&getComputedStyle(form);
  const range=document.createRange();range.selectNodeContents(out);const text=[...range.getClientRects()].filter(b=>b.width);
  return {form:r(form),out:r(out),field:r(field),enter:r(enter),keys:r(keys),stop:r(stop),words:r(words),label:r(q('.program-input label')),
-  wordsText:words?.textContent,wordsLines:words?lines(words):0,wordsSize:words?parseFloat(getComputedStyle(words).fontSize):0,statusSize:parseFloat(getComputedStyle(q('[data-status]')).fontSize),
+  wordsText:words?.textContent,wordsLast:words?ending(words):null,wordsSize:words?parseFloat(getComputedStyle(words).fontSize):0,statusSize:parseFloat(getComputedStyle(q('[data-status]')).fontSize),
   padding:form?Math.min(parseFloat(inner.paddingTop),parseFloat(inner.paddingLeft)):0,lastLine:text.at(-1)?.bottom,
   row:field?[...field.parentElement.children].filter(e=>e.offsetParent).length:0,stopIn:Boolean(stop?.closest('.controls')),
   buttons:[...document.querySelectorAll('#lesson-1 .lesson-run .controls button,#lesson-1 .program-input button')].filter(b=>b.offsetParent).map(b=>[b.textContent.replace(/ for this lesson/,''),lines(b),b.getBoundingClientRect().height,b.getBoundingClientRect().width]),
@@ -50,7 +52,8 @@ const measure=page=>page.evaluate(()=>{
    for(const k of ['field','enter','keys'])assert.ok(m[k].height>=48,say(k+' is at least 48 px tall'));
    assert.ok(m.wordsSize>m.statusSize,say('the waiting sentence is larger than ordinary text'));
    assert.ok(m.words.bottom<=m.field.top&&m.field.top-m.words.bottom<60&&m.words.top>=m.form.top,say('the waiting sentence stands above the field, in its block'));
-   if(width>=390)assert.equal(m.wordsLines,1,say('the waiting sentence stays on one line'));
+   // How many lines it takes depends on the font. No word may stand alone on the last one.
+   assert.ok(m.wordsLast.lines<=2&&m.wordsLast.words>=2,say('the waiting sentence wraps well: '+JSON.stringify(m.wordsLast)));
    assert.match(m.wordsText,/waiting for you/);assert.ok(m.focus,say('the field has the focus'));
    for(const k in m.contrast)if(m.contrast[k]!==null)assert.ok(m.contrast[k]>=4.5,say(`contrast of ${k} is ${m.contrast[k].toFixed(2)}`));
    return m;};

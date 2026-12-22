@@ -2,7 +2,8 @@
 // live page. With SITE (the staged site) and RUNTIME (a folder that holds
 // runtime-linux/VERSION/ as published), Chromium gets both from this machine
 // under the live addresses, and nothing from the network.
-// BROWSER=chromium|firefox|webkit.
+// BROWSER=chromium|firefox|webkit. FONT="DejaVu Sans" shows the text in that
+// font, because each phone and computer has its own.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const https=require('node:https'),http=require('node:http'),net=require('node:net'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const playwright=require('playwright');
@@ -41,7 +42,7 @@ async function launch(){
 // A page as a learner's phone or tablet opens it. kept: what other pages on this site have saved.
 async function open({b},{width,compiler='tinycc',first=false,theme='light',kept={}}){
  const height=HEIGHTS[width];
- const ctx=await b.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:true,colorScheme:theme,...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
+ const ctx=await b.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:true,colorScheme:theme,...(process.env.FONT?{bypassCSP:true}:{}),...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
  // Taking a screenshot adds a style to the page, which the page's own policy may refuse.
  // Chrome asks for the site's favicon.ico, which no page here names and the site does not have.
  const seen={shooting:false,errors:[],during:[],failed:[],dialogs:[],answer:true};
@@ -52,6 +53,7 @@ async function open({b},{width,compiler='tinycc',first=false,theme='light',kept=
   if(!first)localStorage.setItem('typed-input-prototype:code-runner-intro:1','1');if(c==='tinycc')localStorage.setItem('typed-input-prototype:compiler','tinycc')},[compiler,first,kept]);
  await page.goto(PAGE);assert.equal(await page.title(),'Prototype: typed input (not a course)');
  const ready=()=>page.waitForFunction(()=>document.querySelector('[data-build]').getAttribute('aria-disabled')==='false');await ready();
+ if(process.env.FONT){await page.addStyleTag({content:`body,button,input,summary,h1,h2{font-family:"${process.env.FONT}"!important}`});await page.waitForTimeout(100);}
  const text=s=>page.textContent(L+s);
  // visible: the words on screen; spoken: all the words, with those for a screen reader only.
  const until=(re,s='[data-status]')=>page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+s,re.source],{timeout:240000,polling:20});
