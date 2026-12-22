@@ -43,6 +43,13 @@ function make(tag, className = '', text = '') {
   return node;
 }
 
+// Only new words are written. A tap on a button takes the focus from the number
+// that the learner typed, which draws the steps again in the middle of the tap.
+// WebKit drops a tap whose words were replaced meanwhile.
+function write(node, words) {
+  if (node.textContent !== words) node.textContent = words;
+}
+
 // Not in a closed step or a closed list. An empty line has no size, but it counts.
 const visible = node => node.checkVisibility?.() ?? !node.closest('[hidden], details:not([open])');
 
@@ -188,14 +195,14 @@ export function mountSteps(lesson, {bring, moved}) {
     const title = row(current).button, stood = title.getBoundingClientRect().top;
     for (const {id, item, result: line, done: word} of rows) {
       item.classList.toggle('is-done', seen[id]);
-      word.textContent = seen[id] ? ', done' : '';
-      line.textContent = result[id];
+      write(word, seen[id] ? ', done' : '');
+      write(line, result[id]);
     }
     // A result line that comes in a step above moves the open step down. Not
     // every browser keeps the page still by itself.
     const slid = title.getBoundingClientRect().top - stood;
     if (!wide.matches && stood < height() && Math.abs(slid) > 1) scrollBy({top: slid, behavior: 'instant'});
-    row('read').body.querySelector('[data-next]').textContent = choice || marked ? ONWARD.run : 'Skip the guess, and run it';
+    write(row('read').body.querySelector('[data-next]'), choice || marked ? ONWARD.run : 'Skip the guess, and run it');
     // One main button at a time: what is needed next. That is Build and run, until
     // the program has run or is fixed.
     root.classList.toggle('is-onward', current === 'fix' ? finished() : current !== 'run' || marked || changedRun());
@@ -211,8 +218,8 @@ export function mountSteps(lesson, {bring, moved}) {
       running('example') ? ['The program has not finished. The answer comes here after that.', 'See it run'] :
       missed('example') ? ['The program did not finish. Step 2 says why.', 'Run it again'] :
       ['Run the program first. Then the answer is here.', 'Run it'];
-    first.firstChild.textContent = words;
-    first.lastChild.textContent = 'Go to step 2: ' + name;
+    write(first.firstChild, words);
+    write(first.lastChild, 'Go to step 2: ' + name);
     // A build of the other program holds the editor. The step says so, and leaves
     // out what is about a program that is not there yet.
     root.classList.toggle('is-waiting', waiting());

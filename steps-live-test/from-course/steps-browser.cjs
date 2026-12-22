@@ -301,6 +301,12 @@ const assert = require('node:assert/strict');
           titles.add(await text(page, 'h1'));
           if (value) await guess(page, one, value);
           assert.equal(await main(page), value ? 'Next: run it' : 'Skip the guess, and run it', place);
+          // The tap on Next ends the typing. The button keeps its words, or WebKit drops the tap.
+          assert.equal(await page.evaluate(() => {
+            const words = document.querySelector('[data-next=run]').firstChild;
+            document.querySelector('[data-choices]').dispatchEvent(new Event('change', {bubbles: true}));
+            return document.querySelector('[data-next=run]').firstChild === words;
+          }), true, place);
           await next(page, 'run');
           await named(page, place);
           assert.equal(await inView(page, '[data-build]'), true, place);
