@@ -1,2 +1,2 @@
 A copy for testing, not a course. Made by steps-live-test/copy.py from
-https://github.com/snowch-labs/c-foundry at 938f2988bfab28277423ddb3d5de1a17c2668e29.
+https://github.com/snowch-labs/c-foundry at d8cd5c4ccf1857bdf1e179fdf21f83f416826825.
