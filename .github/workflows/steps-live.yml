@@ -105,7 +105,7 @@ jobs:
           part node steps-live-test/apart.cjs
           part node steps-live-test/real.cjs gcc 390 shots
           part node steps-live-test/real.cjs tinycc 820 shots
-          for group in lesson places saved repeat quiet motion whole; do
+          for group in lesson places early saved repeat quiet motion whole; do
             part env ONLY=$group node steps-live-test/from-course/steps-browser.cjs
           done
           grep -E "^(PASS|FAILED)" try.txt

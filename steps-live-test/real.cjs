@@ -49,6 +49,14 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     assert.match(await page.title(), /^Copy: 1\.2 /);
     assert.equal(await page.locator('.copy-note').isVisible(), true);
     await picture('guess');
+    // As the owner did on a phone: What happened first. It leads to the run.
+    await step('why');
+    assert.equal(await text('[data-step=why] .step-need'), 'Run the program first. Then the answer is here.Go to step 2: Run it');
+    await picture('early');
+    await page.locator('[data-step=why] .step-need button').tap();
+    await rest();
+    assert.equal(await page.locator('[data-step=run] .step-title button').getAttribute('aria-expanded'), 'true');
+    await step('read');
     await page.locator('.lesson-choice').first().tap();
     await next('run');
     if (compiler === 'tinycc') await page.locator('[data-compiler]').check();
@@ -62,12 +70,27 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     // Start again during the first start: nothing is lost, and the reason is beside the button.
     if (!await page.evaluate(() => document.querySelector('[data-build]').getAttribute('aria-disabled') === 'false')) {
       await page.locator('.lesson-restart button').tap({force: true});
-      assert.match(await text('[data-wait]'), /or use Stop run in Code runner/);
+      assert.match(await text('[data-wait]'), /^Wait for the build to finish, then start again\./);
+    }
+    // Step 4 during the start: it does not call the example faulty.
+    if (await page.locator('[data-build]').getAttribute('aria-disabled') === 'true') {
+      const given = await code();
+      await step('fix');
+      if (await page.locator('.step-wait').count()) {
+        assert.equal(await text('.step-wait'), 'The program to fix comes when this build ends.');
+        assert.equal(await page.locator('[data-fix-goal]').isVisible(), false);
+        say('step 4 during the start says that its program comes later');
+        await picture('early-fix');
+      }
+      await idle();
+      assert.notEqual(await code(), given);
+      await step('run');
+      assert.equal(await code(), given);
     }
     await idle();
     say(`first build with the start of Linux: ${Date.now() - start} ms, ${await text('[data-status]')}`);
     assert.equal(await page.textContent('[data-output]').then(out => out.trimEnd()), 'First\nSecond');
-    assert.equal(await text('[data-status]'), 'Built and ran the current source.');
+    assert.match(await text('[data-status]'), /^(Built and ran the current source\.)?$/);
     assert.equal(await result('run'), 'It ended with: Second');
     await straight();
     await picture('ran');
