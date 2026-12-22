@@ -13,6 +13,9 @@ done
 cp -r offline/probe "$site/probe"
 echo "course rev 2 50675995930" > "$site/offline-marker.txt"
 cp -r typed-input "$site/typed-input"
+# The testing copy of C Foundry (steps-live-test/copy.py), so that no deployment of
+# either page takes the other away.
+cp -r steps-live "$site/steps-live"
 # No runtime file may ever be here: only small text files, and none that is an
 # executable, WebAssembly, gzip or tar.
 if find "$site" -type f ! -regex '.*\.\(html\|mjs\|js\|css\|json\|txt\|c\)' | grep .; then echo "Unexpected file type"; exit 1; fi

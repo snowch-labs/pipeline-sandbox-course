@@ -16,3 +16,10 @@ runtime or guest.
   Pages beside the last offline test site, by hand. It starts the published
   runtime-linux release from that repository's Pages and holds no runtime file.
   `typed-input/steps/` shows the same lesson step by step.
+- `steps-live/` is a copy of C Foundry from an open pull request, for testing
+  lesson 1.2 in steps. It is not the course, and each page says so.
+  `steps-live-test/copy.py` makes it. It has its own storage names and its own
+  Linux frame, because this site shares its address with the live course:
+  `steps-live-test/apart.cjs` proves that it uses nothing that the course
+  keeps. `.github/workflows/steps-live.yml` serves it, by hand, beside
+  everything else, and tries it in three browsers.
