@@ -56,6 +56,8 @@ const LESSON = ROOT + 'chapters/first-program/lesson-2/', height = wide ? 1180 :
     await page.locator('[data-step=why] .step-need button').tap();
     await rest();
     assert.equal(await page.locator('[data-step=run] .step-title button').getAttribute('aria-expanded'), 'true');
+    assert.ok(await page.locator('[data-build]').evaluate(node => { const box = node.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; }), 'Build and run is in view');
+    await picture('early-run');
     await step('read');
     await page.locator('.lesson-choice').first().tap();
     await next('run');
