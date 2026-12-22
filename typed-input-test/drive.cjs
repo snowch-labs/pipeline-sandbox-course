@@ -41,7 +41,8 @@ async function local(){
  const b=await playwright[engine].launch({...own?.options,...(engine==='chromium'&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})});
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,hasTouch:true,...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
  // Taking a screenshot adds a style to the page, which the page's own policy may refuse.
- let shooting=false;const errors=[],during=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')(shooting?during:errors).push(m.text()+' '+(m.location()?.url??''))});
+ // Chrome asks for the site's favicon.ico, which no page here names and the site does not have.
+ let shooting=false;const errors=[],during=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error'&&m.location()?.url!=='https://'+HOST+'/favicon.ico')(shooting?during:errors).push(m.text()+' '+(m.location()?.url??''))});
  const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});page.on('dialog',d=>d.accept());
  // What the live C Foundry course keeps in this browser, on the same site.
  const kept={'c-foundry:pilot:values-2':'{"done":true}','c-foundry:compiler':'tinycc'};
