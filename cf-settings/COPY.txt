@@ -1,0 +1,2 @@
+A copy for testing, not a course. Made by cf-settings-test/copy.py from
+https://github.com/snowch-labs/c-foundry at 756f95bb0c05e4b419aae0e3f947738f94a7b430.
