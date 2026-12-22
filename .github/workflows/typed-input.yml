@@ -97,7 +97,8 @@ jobs:
           node typed-input-test/layout.cjs 320,390,430,820 shots | tee -a drive.txt
           node typed-input-test/repeat.cjs 390 shots | tee -a drive.txt
           node typed-input-test/steps.cjs 320,390,430,820 shots | tee -a drive.txt
-          CHECK=1 node typed-input-test/jumping.cjs 390,820 | tee -a drive.txt
+          node typed-input-test/quiet.cjs 320,390,820 shots | tee -a drive.txt
+          CHECK=1 LOG=1 node typed-input-test/jumping.cjs 390,820 | tee -a drive.txt
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

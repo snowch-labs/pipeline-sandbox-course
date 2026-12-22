@@ -8,6 +8,7 @@ const EARLIER = 'This output is from an earlier visit. Choose Build and run to u
 const EMPTY = 'Output appears here after you build and run.';
 // The fix step compares output with what the program should print.
 const EXPECTED = 'the expected output';
+const EDITS = 'Edits are saved in this browser.', EDITS_KEY = 'typed-input-prototype:edits-note';
 const STOPPED = 'Linux has stopped since this output. Choose Build and run to update it.';
 const asText = value => typeof value === 'string' ? value : '';
 // Each lesson's last successful build, with the Linux that holds it. A lesson
@@ -147,6 +148,8 @@ export function mount(main, {runner, environment}) {
     stale: article.querySelector('[data-stale]'),
     hint: article.querySelector('[data-hint]'),
     position: article.querySelector('[data-position]'),
+    built: article.querySelector('[data-built-with]'),
+    maker: undefined,
     target: article.querySelector('[data-target]'),
     variant: article.querySelector('[data-variant-target]'),
     storage: article.querySelector('[data-storage]'),
@@ -198,18 +201,50 @@ export function mount(main, {runner, environment}) {
     }
   }
 
+  // A lesson in steps shows no words that say what the learner can see. Its
+  // status line is for news: a screen reader still hears the rest.
+  function calm(lesson, words, speak = true) {
+    lesson.status.textContent = lesson.stepped ? '' : words;
+    if (lesson.stepped && speak && lesson.form?.announce) lesson.form.announce.textContent = words;
+  }
+  // Where the work is kept. In steps: once, after the first edit in this
+  // browser, and whenever something is wrong.
+  function kept(lesson, words, problem = false) {
+    if (!lesson.stepped) lesson.storage.textContent = words;
+    else {
+      lesson.storage.classList.toggle('is-problem', problem);
+      if (problem || lesson.storage.textContent !== EDITS) lesson.storage.textContent = problem ? words : '';
+    }
+  }
+  function firstEdit(lesson) {
+    if (!lesson.stepped || lesson.storage.classList.contains('is-problem')) return;
+    try {
+      if (localStorage.getItem(EDITS_KEY)) return;
+      localStorage.setItem(EDITS_KEY, '1');
+      lesson.storage.textContent = EDITS;
+    } catch { /* save() has said so. */ }
+  }
+  // The output names its compiler only when it is not the usual one.
+  function madeWith(lesson, compiler) {
+    lesson.maker = compiler;
+    if (lesson.built) lesson.built.textContent = compiler === 'tinycc' ? ' (TinyCC)' : '';
+  }
+
   function controls(lesson) {
     lesson.code.readOnly = lesson.busy;
     // Busy buttons stay focusable, so a keyboard user keeps their place.
     lesson.build.setAttribute('aria-disabled', String(lesson.busy));
-    lesson.run.disabled = !lesson.compiled;
-    lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
+    if (lesson.run) {
+      lesson.run.disabled = !lesson.compiled;
+      lesson.run.setAttribute('aria-disabled', String(lesson.busy || !lesson.compiled));
+    }
     lesson.reset.disabled = lesson.busy;
+    if (lesson.form) lesson.reset.classList.toggle('is-same', lesson.code.value === startOf(lesson));
     lesson.form?.check?.setAttribute('aria-disabled', String(lesson.busy));
     lesson.form?.guessAgain?.setAttribute('aria-disabled', String(lesson.busy));
     if (lesson.again) {
       lesson.again.setAttribute('aria-disabled', String(lesson.busy));
-      lesson.again.closest('[data-again-row]').hidden = !worthKeeping(lesson);
+      showAgain(lesson);
     }
     if (lesson.form) {
       lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
@@ -232,14 +267,21 @@ export function mount(main, {runner, environment}) {
       (lesson.form && (lesson.marked || lesson.choice || lesson.fix !== null || lesson.example !== lesson.code.defaultValue));
   }
 
+  // In steps the button is in Settings from the start, and here at the end.
+  function showAgain(lesson) {
+    if (!lesson.again) return;
+    lesson.again.closest('[data-again-row]').hidden = lesson.stepped ? !lesson.done : !worthKeeping(lesson);
+    lesson.article.toggleAttribute('data-has-work', Boolean(worthKeeping(lesson)));
+  }
+
   function save(lesson) {
     try {
       localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
-      if (lesson.again) lesson.again.closest('[data-again-row]').hidden = !worthKeeping(lesson);
+      showAgain(lesson);
       lesson.steps?.render();
-      lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
+      kept(lesson, lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.');
     } catch {
-      lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
+      kept(lesson, 'Browser storage unavailable. Copy your code before leaving.', true);
     }
   }
 
@@ -247,32 +289,32 @@ export function mount(main, {runner, environment}) {
     try {
       const saved = localStorage.getItem(lesson.key);
       if (saved === null) {
-        lesson.status.textContent = 'Not built yet.';
-        lesson.storage.textContent = 'Edits are saved in this browser.';
+        calm(lesson, 'Not built yet.', false);
+        kept(lesson, EDITS);
         return;
       }
       const draft = JSON.parse(saved);
       if (lesson.form) restoreForm(lesson, draft);
       else if (typeof draft.code === 'string') lesson.code.value = draft.code;
       lesson.done = draft.done === true;
-      lesson.status.textContent = 'Not built yet.';
+      calm(lesson, 'Not built yet.', false);
       // The same Linux still holds this lesson's last build, so Run last build works.
-      const kept = builds.get(lesson.id);
-      if (kept && runner.worker && kept.worker === runner.worker) {
+      const last = builds.get(lesson.id);
+      if (last && runner.worker && last.worker === runner.worker) {
         lesson.compiled = true;
-        lesson.source = kept.source;
-        lesson.warnings = kept.warnings;
+        lesson.source = last.source;
+        lesson.warnings = last.warnings;
         lesson.status.textContent = 'Built before you left this page. Linux still has this build.';
       }
       // Otherwise the program that made this output is gone from Linux, so the
       // output is marked as earlier and Run last build stays off until the next build.
       if (draft.output && typeof draft.output.text === 'string') {
-        lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last)};
+        lesson.saved = {text:draft.output.text, source:asText(draft.output.source), last:asText(draft.output.last), compiler:draft.output.compiler};
         lesson.lastOutput = lesson.saved.last;
         // The lesson form keeps output from an earlier visit hidden until the
         // learner runs the program on this visit or has answered the prediction.
         if (lesson.form && !lesson.marked) {
-          if (!lesson.compiled) lesson.status.textContent = 'Not built yet.';
+          if (!lesson.compiled) calm(lesson, 'Not built yet.', false);
         } else if (lesson.compiled && lesson.saved.source === lesson.source) {
           lesson.output.textContent = lesson.saved.text;
           lesson.output.classList.remove('is-empty');
@@ -282,16 +324,17 @@ export function mount(main, {runner, environment}) {
           lesson.output.textContent = lesson.saved.text;
           lesson.output.classList.remove('is-empty');
           markStale(lesson, true, EARLIER);
-          if (!lesson.compiled) lesson.status.textContent = 'Not built on this visit.';
+          if (!lesson.compiled) calm(lesson, 'Not built on this visit.', false);
         }
+        if (lesson.output.textContent === lesson.saved.text) madeWith(lesson, lesson.saved.compiler);
       }
-      lesson.storage.textContent = 'Draft restored in this browser.';
+      kept(lesson, 'Draft restored in this browser.');
       // Records from before the lesson form also held a typed prediction and a
       // quiz answer. Both are dropped; the draft, the output and the done mark stay.
       if (lesson.form && draft.form !== 2 && ('prediction' in draft || 'quiz' in draft))
         localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
     } catch {
-      lesson.storage.textContent = 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.';
+      kept(lesson, 'Browser storage unavailable or the saved draft could not be read. Copy your code before leaving.', true);
     }
   }
 
@@ -339,8 +382,9 @@ export function mount(main, {runner, environment}) {
     lesson.output.textContent = text;
     lesson.output.classList.toggle('is-empty', text === EMPTY);
     lesson.shown = shownSource;
-    if (shownSource !== undefined) {
-      lesson.saved = {text, source:shownSource, last:lesson.lastOutput};
+    if (shownSource === undefined) madeWith(lesson);
+    else {
+      lesson.saved = {text, source:shownSource, last:lesson.lastOutput, compiler:lesson.maker};
       save(lesson);
     }
     markStale(lesson, shownSource !== undefined && lesson.code.value !== shownSource);
@@ -394,7 +438,7 @@ export function mount(main, {runner, environment}) {
     for (const lesson of lessons) {
       if (lesson.session) endSession(lesson);
       if (!lesson.compiled && lesson.shown === undefined) continue;
-      if (lesson.compiled && !lesson.busy) lesson.status.textContent = 'Linux stopped. Build again to run this example.';
+      if (lesson.compiled && !lesson.busy) calm(lesson, 'Linux stopped. Build again to run this example.');
       if (lesson.shown !== undefined) {
         markStale(lesson, true, STOPPED);
         lesson.shown = undefined;
@@ -469,23 +513,26 @@ export function mount(main, {runner, environment}) {
   function compiled(lesson, build, text, reply) {
     if (build) {
       const result = reply.compile;
+      madeWith(lesson, reply.compiler);
+      // Without Run last build, an earlier build is no news.
+      const before = lesson.run && lesson.compiled;
       const earlier = lesson.lastOutput ? 'Earlier output:\n' + lesson.lastOutput + '\n\n' : '';
       if (result.expired || result.status === 124) {
         show(lesson, earlier + 'Compilation timed out. Linux is still running; fix the code and build again.', text);
-        lesson.status.textContent = lesson.compiled ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
+        lesson.status.textContent = before ? 'Compilation timed out. The last successful build is unchanged.' : 'Compilation timed out. Fix the code and build again.';
         return false;
       }
       if (result.status && compilerLimitReached(result.err)) {
         show(lesson, earlier + COMPILER_LIMIT_OUTPUT, text);
         setHint(lesson, '');
         lesson.status.textContent = 'Build stopped: this program is too large for the compiler on this page.' +
-          (lesson.compiled ? ' The last successful build is unchanged.' : '');
+          (before ? ' The last successful build is unchanged.' : '');
         return false;
       }
       if (result.status) {
         show(lesson, earlier + 'Compiler errors:\n' + (result.err || 'Build failed.'), text);
         setHint(lesson, buildHint(text, result.err, reply.compiler));
-        lesson.status.textContent = lesson.compiled ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
+        lesson.status.textContent = before ? 'Build failed. Fix the first error and build again. The last successful build is unchanged.' : 'Build failed. Fix the first error and build again.';
         return false;
       }
       setHint(lesson, '');
@@ -528,7 +575,8 @@ export function mount(main, {runner, environment}) {
   // line is a short job of its own for the runner, so neither the program's
   // time limit nor the runner's counts the time the learner takes.
   function openSession(lesson, build, text, timeout) {
-    const session = lesson.session = {build, text, timeout, mode: lesson.mode, stopping: false};
+    const session = lesson.session = {build, text, timeout, mode: lesson.mode, stopping: false,
+      compiler: build ? compilerFor(lesson) : lesson.maker};
     session.warnings = lesson.warnings;
     session.built = compile => { if (compile) session.warnings = compile.err.trimEnd(); };
     session.heard = (out, running) => {
@@ -541,6 +589,7 @@ export function mount(main, {runner, environment}) {
   }
   function beginTranscript(lesson, session) {
     session.begun = true;
+    madeWith(lesson, session.compiler);
     lesson.output.classList.add('program-transcript');
     lesson.output.classList.remove('is-empty');
     overflow(lesson.output);
@@ -551,7 +600,7 @@ export function mount(main, {runner, environment}) {
     markStale(lesson, lesson.code.value !== lesson.shown);
   }
   function endSession(lesson) {
-    lesson.input.ended(lesson.run);
+    lesson.input.ended(lesson.run ?? lesson.build);
     lesson.session = null;
   }
   function turned(lesson, turn) {
@@ -572,7 +621,7 @@ export function mount(main, {runner, environment}) {
     endSession(lesson);
     if (!lesson.input.text) lesson.input.note('(no output)');
     lesson.lastOutput = lesson.input.text.trimEnd();
-    lesson.saved = {text: lesson.lastOutput, source: lesson.source, last: lesson.lastOutput};
+    lesson.saved = {text: lesson.lastOutput, source: lesson.source, last: lesson.lastOutput, compiler: lesson.maker};
     lesson.status.textContent = endMessage(turn, session.timeout);
     save(lesson);
     if (mode !== lesson.mode) return;
@@ -605,6 +654,11 @@ export function mount(main, {runner, environment}) {
   }
 
   // Check my fix: the page builds the program and types its own inputs.
+  // What Linux is doing, in the words of this page.
+  function stageOf(lesson, reply) {
+    return lesson.stepped ? reply.stage.replace(' with GCC', '') : reply.stage;
+  }
+  const missing = (lesson, reply) => lesson.stepped ? reply.unavailable.replace(/Clear "Build.*$/, 'Choose GCC in Settings.') : reply.unavailable;
   function checkFix(lesson) {
     const spec = lesson.form.fix, text = lesson.code.value;
     if (lesson.busy) return;
@@ -623,12 +677,13 @@ export function mount(main, {runner, environment}) {
       source: text, timeout, compiler: compilerFor(lesson), sets: spec.inputs.map(({lines, end}) => ({lines, end: Boolean(end)}))}, reply => {
       if (left) return;
       if (reply.stage && !reply.cancelled) {
-        lesson.status.textContent = reply.stage;
+        lesson.status.textContent = stageOf(lesson, reply);
         return;
       }
       lesson.busy = false;
+      lesson.steps?.built(reply);
       if (reply.cancelled) lesson.status.textContent = reply.stage;
-      else if (reply.unavailable) lesson.status.textContent = reply.unavailable;
+      else if (reply.unavailable) lesson.status.textContent = missing(lesson, reply);
       else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
       else judged(lesson, text, reply);
       controls(lesson);
@@ -646,8 +701,8 @@ export function mount(main, {runner, environment}) {
       verdict = judgeInputs(spec.inputs, reply.results);
       if (verdict.pass && spec.noWarnings && reply.compile.err.trim()) verdict = {...verdict, pass: false, phase: 'warning'};
       const count = verdict.passed.filter(Boolean).length;
-      lesson.status.textContent = 'Checked your program with ' + spec.inputs.length + ' sets of input. ' +
-        (count === spec.inputs.length ? 'All of them passed.' : count + ' passed.');
+      calm(lesson, 'Checked your program with ' + spec.inputs.length + ' sets of input. ' +
+        (count === spec.inputs.length ? 'All of them passed.' : count + ' passed.'));
       if (verdict.first >= 0) {
         const set = spec.inputs[verdict.first], result = reply.results[verdict.first];
         printed = result.turns[verdict.turn] ?? '';
@@ -674,9 +729,9 @@ export function mount(main, {runner, environment}) {
       nodes.push(list);
     }
     // In steps the result is short, so that the hint and the code fit on one screen.
-    if (lesson.stepped && nodes.length > 1) {
+    if (lesson.stepped && nodes.length) {
       const more = element('details', '', 'check-more');
-      more.append(element('summary', 'See what the check typed'), ...nodes.splice(1));
+      more.append(element('summary', 'See what the check typed'), ...nodes.splice(verdict.pass ? 0 : 1));
       nodes.push(more);
     }
     box.hidden = false;
@@ -759,7 +814,7 @@ export function mount(main, {runner, environment}) {
     runner.execute(client, '', data, reply => {
       if (settled) return;
       if (reply.stage && !reply.cancelled) {
-        if (!left) lesson.status.textContent = reply.stage;
+        if (!left) lesson.status.textContent = stageOf(lesson, reply);
         return;
       }
       settled = true;
@@ -767,11 +822,12 @@ export function mount(main, {runner, environment}) {
       done(reply);
       if (left) return;
       lesson.busy = false;
+      lesson.steps?.built(reply);
       if (session && lesson.session === session && !reply.turn) endSession(lesson);
       if (reply.cancelled) lesson.status.textContent = reply.stage;
       else if (reply.error === runner.messages.busy) lesson.status.textContent = reply.error;
       // TinyCC needs the fast start. Not compiler output: the status says why.
-      else if (reply.unavailable) lesson.status.textContent = reply.unavailable;
+      else if (reply.unavailable) lesson.status.textContent = missing(lesson, reply);
       // A start or load failure is not a result of the learner's code: it goes in the
       // status line, and the last genuine output stays, marked as older.
       else if (reply.error) lesson.status.textContent = stopMessage(reply.error);
@@ -936,7 +992,7 @@ export function mount(main, {runner, environment}) {
     keepDraft(lesson);
     forget(lesson);
     show(lesson, EMPTY, undefined);
-    lesson.status.textContent = status;
+    calm(lesson, status);
     lesson.form.fixFeedback.hidden = true;
     lesson.form.fixFeedback.replaceChildren();
     renderFix(lesson);
@@ -1023,8 +1079,8 @@ export function mount(main, {runner, environment}) {
     progress();
     controls(lesson);
     position(lesson);
-    lesson.status.textContent = 'Not built yet.';
-    lesson.storage.textContent = 'Edits are saved in this browser.';
+    calm(lesson, 'Not built yet.', false);
+    kept(lesson, EDITS);
     const heading = lesson.article.querySelector('h1, h2');
     heading.tabIndex = -1;
     heading.focus({preventScroll: true});
@@ -1135,13 +1191,15 @@ export function mount(main, {runner, environment}) {
         const stale = lesson.code.value !== lesson.shown;
         if (stale !== lesson.isStale) {
           markStale(lesson, stale);
-          lesson.status.textContent = stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.';
+          calm(lesson, stale ? 'main.c changed since this output.' : 'main.c matches the code that made this output.');
         }
       }
       save(lesson);
+      firstEdit(lesson);
+      if (lesson.form) lesson.reset.classList.toggle('is-same', lesson.code.value === startOf(lesson));
     });
     lesson.build.addEventListener('click', () => request(lesson, true));
-    lesson.run.addEventListener('click', () => request(lesson, false));
+    lesson.run?.addEventListener('click', () => request(lesson, false));
     lesson.again?.addEventListener('click', () => startAgain(lesson));
     lesson.reset.addEventListener('click', () => {
       if (lesson.busy) return;
@@ -1153,14 +1211,14 @@ export function mount(main, {runner, environment}) {
       else lesson.example = original;
       forget(lesson);
       show(lesson, lesson.form ? EMPTY : 'Waiting for your first build.', undefined);
-      lesson.status.textContent = lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.';
+      calm(lesson, lesson.mode === 'fix' ? 'Faulty program restored. Choose Build and run.' : 'Example restored. Choose Build and run.');
       try {
         // The choice, the fix and the done mark are not part of the example, so they stay.
         if (worthKeeping(lesson)) localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
         else localStorage.removeItem(lesson.key);
-        lesson.storage.textContent = 'Draft cleared.';
+        kept(lesson, 'Draft cleared.');
       } catch {
-        lesson.storage.textContent = 'Could not clear browser storage. An older draft may return.';
+        kept(lesson, 'Could not clear browser storage. An older draft may return.', true);
       }
       controls(lesson);
       lesson.code.focus();

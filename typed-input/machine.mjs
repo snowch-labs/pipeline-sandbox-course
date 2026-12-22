@@ -139,7 +139,10 @@ const tasks = {
       // Its own reply: not compiler output, and not "fix the first error".
       if (compiler === 'tinycc' && !machine.restored) return {...result, unavailable: NO_TINYCC};
       stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
+      const from = performance.now();
       result.compile = await guest.run(compileCommand(lesson, compiler), source + '\n');
+      // The build alone, without the start of Linux, and whether TinyCC would work here.
+      Object.assign(result, {buildMs: performance.now() - from, faster: compiler === 'gcc' && machine.restored});
       if (result.compile.expired || result.compile.status) return {...result, compileError: true};
     }
     // A lesson whose program asks for input: it runs on a terminal, and this
@@ -189,10 +192,12 @@ const tasks = {
     if (compiler === 'tinycc' && !machine.restored) return {unavailable: NO_TINYCC};
     const id = lesson + '-check';
     stage('Compiling main.c with ' + NAMES[compiler] + '…', 'compiling');
+    const from = performance.now();
     const compile = await guest.run(compileCommand(id, compiler), source + '\n');
-    if (compile.expired || compile.status) return {compiler, compile, compileError: true};
+    const timed = {compiler, compile, buildMs: performance.now() - from, faster: compiler === 'gcc' && machine.restored};
+    if (compile.expired || compile.status) return {...timed, compileError: true};
     stage('Checking your program with ' + sets.length + ' sets of input…', 'running');
-    return {compiler, compile, results: await guest.console.check({directory: '/tmp/c-foundry-pilot/' + id, seconds: timeout, sets})};
+    return {...timed, results: await guest.console.check({directory: '/tmp/c-foundry-pilot/' + id, seconds: timeout, sets})};
   },
 };
 

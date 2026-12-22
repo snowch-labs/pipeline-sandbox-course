@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="steps.css">
 <script src="../theme.js"></script>
 <script type="module" src="../app.mjs"></script>
+<script type="module" src="settings-stand-in.mjs"></script>
 <header class="site-header"><a class="brand" href="../" data-home><span aria-hidden="true">C</span> Typed input</a><small data-subtitle>Prototype, not a course</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <main class="pilot-main pilot-lesson-page">
 <h1>Prototype: a lesson in steps (not a course)</h1>
@@ -22,6 +23,7 @@
 <li><a href="./?code=moves" data-way="moves">Steps, the code moves with you</a></li>
 <li><a href="./?code=stays" data-way="stays">Steps, the code stays in view</a></li>
 <li><a href="../">One long page, as today</a></li>
+<li><button type="button" class="lesson-quiet" data-show-offer>Show the slow-build question</button></li>
 </ul></nav>
 <article class="pilot-lesson" id="lesson-1" data-lesson="lesson-1-steps" data-steps data-number="P.1" data-typed="auto" data-timeout="10">
 <h2>Ask until the answer is right</h2>
@@ -53,7 +55,8 @@ int main(void) {
     return 0;
 }
 </textarea>
-<p class="pilot-position" id="position-typed-1" data-position>Line 1, column 1</p>
+<p class="edit-note" data-storage role="status"></p>
+<p class="pilot-position" id="position-typed-1" data-position></p>
 </div>
 </div>
 <div class="lesson-predict" id="predict-typed-1" data-predict data-answer="B" data-answer-text="1 to 10, please">
@@ -63,7 +66,6 @@ int main(void) {
 <label class="lesson-choice"><input type="radio" name="predict-typed-1" value="B" autocomplete="off"><span><span class="lesson-letter">B</span> <code class="lesson-out">1 to 10, please: </code></span></label>
 <label class="lesson-choice"><input type="radio" name="predict-typed-1" value="C" autocomplete="off"><span><span class="lesson-letter">C</span> <code class="lesson-out">Number from 1 to 10: </code></span></label>
 </fieldset>
-<p class="lesson-skip" data-skip>A guess is optional.</p>
 <template data-feedback="A"><strong>You chose A.</strong> 11 is above 10, so the condition on lines 6 and 7 is true and the loop runs. Line 10 asks again.</template>
 <template data-feedback="B"><strong>You chose B. That is right.</strong> 11 is above 10, so the loop runs and line 10 asks again.</template>
 <template data-feedback="C"><strong>You chose C.</strong> Line 5 comes before the loop, so it runs once. The question inside the loop is on line 10.</template>
@@ -80,16 +82,13 @@ int main(void) {
 <p>Choose Build and run. When the program asks, type <code>11</code>, then a word, then <code>7</code>.</p>
 <div data-slot="run">
 <div class="lesson-card lesson-run">
-<p class="safety-note">Use trusted code only. Keep secrets out of the guest.</p>
-<div class="controls"><button type="button" class="pilot-primary" data-check hidden>Check my fix<span class="visually-hidden"> for this lesson</span></button><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for this lesson</span></button><button type="button" data-run disabled>Run last build<span class="visually-hidden"> for this lesson</span></button><button type="button" data-stop hidden>Stop program</button><label class="compiler-choice"><input type="checkbox" data-compiler autocomplete="off"> Build with TinyCC <small>(faster builds, fewer warnings)</small></label></div>
+<div class="controls"><button type="button" class="pilot-primary" data-check hidden>Check my fix<span class="visually-hidden"> for this lesson</span></button><button type="button" class="pilot-primary" data-build>Build and run<span class="visually-hidden"> for this lesson</span></button><button type="button" data-stop hidden>Stop program</button></div>
 <p data-status role="status">JavaScript is required to build and run C.</p>
 <div class="lesson-fix-feedback" data-fix-feedback role="group" aria-label="Result of the check" hidden></div>
-<h2 class="pilot-output-heading" id="output-typed-1">Output<span class="visually-hidden"> of this lesson</span></h2>
+<h2 class="pilot-output-heading" id="output-typed-1">Output<span data-built-with></span><span class="visually-hidden"> of this lesson</span></h2>
 <p class="pilot-note" data-stale hidden></p>
 <pre class="pilot-output is-empty" data-output tabindex="0" aria-labelledby="output-typed-1">Output appears here after you build and run.</pre>
 <p class="pilot-note" data-hint hidden></p>
-<p data-storage></p>
-<p class="pilot-runtime">GCC 12.2, or TinyCC when chosen, builds your code and runs it on Linux in this browser.</p>
 </div>
 </div>
 <p class="step-next"><button type="button" class="pilot-primary" data-next="why">Next: what happened</button></p>
@@ -156,6 +155,7 @@ int main(void) {
 <details class="source-details">
 <summary><h2 id="source-and-licences-title">Source and licences</h2></summary>
 <section id="source-and-licences" class="source-block" tabindex="-1" aria-labelledby="source-and-licences-title">
+<p class="safety-note"><strong>Use trusted code only. Keep secrets out of the guest.</strong></p>
 <div class="runtime-sources" data-runtime="runtime-linux-v0.2.0-rc.1">
 <p>Linux and its compilers run in runtime-linux v0.2.0-rc.1.</p>
 <p class="source-links"><a href="https://snowch-labs.github.io/runtime-linux/v0.2.0-rc.1/index.html">Runtime notices, licences and build instructions</a></p>

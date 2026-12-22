@@ -9,6 +9,8 @@
 //   stays  they stay in one place, pinned, and the steps change beside or below
 // ?code=moves or ?code=stays chooses. Without it, a wide screen has room for
 // both side by side and uses "stays", and a phone uses "moves".
+import { mountSlowOffer } from './slow-offer.mjs';
+
 const WIDE = '(min-width: 48rem)';
 
 export function mountSteps(lesson, {loadFix, loadExample, save}) {
@@ -17,14 +19,15 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
   const rows = [...root.querySelectorAll('details[data-step]')];
   const row = id => rows.find(item => item.dataset.step === id);
   const code = root.querySelector('.lesson-code'), run = root.querySelector('.lesson-run');
-  const controls = run.querySelector('.controls'), compiler = run.querySelector('.compiler-choice');
+  const controls = run.querySelector('.controls'), output = run.querySelector('[data-output]');
   const asked = new URLSearchParams(view.location.search).get('code');
   const wide = view.matchMedia(WIDE);
   let current = 'read', ran = lesson.kept?.ran ?? '', told = lesson.kept?.told === true, moved = 0, waiting = false, wasBusy = false;
   const stays = () => asked === 'stays' || asked !== 'moves' && wide.matches;
 
   // A tap that was meant for something that has just gone must do nothing.
-  const tooSoon = () => view.performance.now() - moved < 350;
+  let gliding = false, rest = 0;
+  const tooSoon = () => gliding || view.performance.now() - moved < 350;
   const put = (place, node) => {
     if (!place || node.parentElement === place) return;
     if (place.moveBefore && node.isConnected && place.isConnected) place.moveBefore(node, null);
@@ -37,17 +40,17 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
   function arrange() {
     const pinned = stays();
     root.classList.toggle('is-pinned', pinned);
+    // Under each other: the code, the button, the output. A pinned place on a
+    // phone shows the code or the output, so there the button is above both.
+    if (pinned && !wide.matches) put(bench.querySelector('[data-bench-controls]'), controls);
+    else if (controls.parentElement !== run) run.prepend(controls);
     if (pinned) {
-      put(bench.querySelector('[data-bench-controls]'), controls);
       put(bench, code);
       put(bench, run);
-      put(run, compiler);
     } else {
       const body = row(current);
       put(body.querySelector('[data-slot=code]'), code);
       put(body.querySelector('[data-slot=run]'), run);
-      if (controls.parentElement !== run) run.querySelector('.safety-note').after(controls);
-      put(controls, compiler);
     }
   }
 
@@ -69,7 +72,7 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
       read: choice ? 'Your guess: ' + choice : marked ? 'No guess' : '',
       run: ran && 'It ended with: ' + ran,
       why: told ? (choice ? (right ? 'Your guess was right' : 'The answer was ' + form.box.dataset.answer) : 'Answer: ' + form.answerText) : '',
-      fix: done ? 'Fixed' : lesson.fix !== null ? 'Not fixed yet' : '',
+      fix: done ? 'Fixed' : lesson.fix !== null && lesson.fix !== form.fix.faulty ? 'Not fixed yet' : '',
     };
     for (const item of rows) {
       const id = item.dataset.step;
@@ -83,6 +86,14 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
     second.classList.toggle('pilot-primary', marked && !lesson.session);
   }
 
+  // The offer comes when the program has ended, never while the learner types.
+  const offer = mountSlowOffer(output);
+  doc.querySelector('[data-show-offer]')?.addEventListener('click', () => {
+    open('run');
+    offer.show();
+    run.querySelector('.slow-offer').scrollIntoView({block: 'nearest'});
+  });
+
   // Called by the lesson after anything changed.
   function changed() {
     if (waiting && !lesson.session) moved = view.performance.now();
@@ -90,9 +101,10 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
     root.classList.toggle('is-waiting', waiting);
     if (lesson.busy && !wasBusy) show('output');
     // The result of a check is about the code.
-    if (!lesson.busy && wasBusy && current === 'fix' && !form.fixFeedback.hidden) { show('code'); bench.scrollTop = 0; }
+    if (!lesson.busy && wasBusy && current === 'fix' && !form.fixFeedback.hidden) { show('code'); bench.scrollTop = 0; result(); }
     wasBusy = lesson.busy;
     rightProgram();
+    if (!lesson.busy && !lesson.session && offer.quiet()) moved = view.performance.now();
     if (lesson.mode === 'example' && lesson.marked && !lesson.session && lesson.lastOutput)
       ran = lesson.lastOutput.trimEnd().split('\n').at(-1).slice(0, 60);
     // A build that failed needs the code beside its messages.
@@ -107,31 +119,64 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
     if (waiting && stays()) lesson.input?.reveal();
   }
 
-  // Keep the row that the learner tapped where it is, then move the page only
-  // as far as the open step needs to be seen, and never past its title.
+  // The part of a step to see first: what to do, with the start of what comes
+  // of it. The learner's own swipe brings the rest.
+  function look(item) {
+    const all = item.getBoundingClientRect();
+    const inside = node => node && item.contains(node) && node.offsetParent ? node.getBoundingClientRect() : null;
+    const box = {run: inside(output), why: inside(lesson.code), fix: inside(controls) ?? inside(lesson.code), read: inside(form.choices)}[current];
+    return Math.min(all.bottom, box ? (current === 'run' ? box.top + 90 : box.bottom) : all.bottom);
+  }
+
+  // Keep the row that the learner tapped where it is. Then move the page only
+  // as far as that first look needs, and never past the title. The page glides,
+  // so that the eye can follow the title, unless the device asks for less motion.
   function settle(item, before) {
     const top = () => item.getBoundingClientRect().top;
     const height = view.visualViewport?.height ?? view.innerHeight;
     const pinned = stays() && !wide.matches && view.getComputedStyle(bench).position === 'sticky';
     const edge = (pinned ? bench.getBoundingClientRect().height : 0) + 8;
-    const by = distance => { if (Math.abs(distance) > 1) view.scrollBy({top: distance, behavior: 'instant'}); };
     if (stays() && wide.matches) {
       // Beside the steps, the code and the output must not move. The page lines
       // up with them once, and then it stays.
       const place = bench.getBoundingClientRect();
-      if (place.top > 9 && place.bottom > height || place.top < 0) by(place.top - 8);
-      if (top() < 8) by(top() - 8);
-      return;
+      const by = place.top > 9 && place.bottom > height || place.top < 0 ? place.top - 8 : 0;
+      return glide(top() - by < 8 ? top() - 8 : by);
     }
-    by(top() - before);
-    const over = item.getBoundingClientRect().bottom - height + 8;
-    if (over > 0) by(Math.min(over, top() - edge));
-    if (top() < edge) by(top() - edge);
+    const kept = top() - before;
+    if (Math.abs(kept) > 1) view.scrollBy({top: kept, behavior: 'instant'});
+    const over = look(item) - height + 8;
+    const by = over > 0 ? Math.min(over, top() - edge) : 0;
+    glide(top() - by < edge ? top() - edge : by);
+  }
+  // A check has ended: its hint is about the code, so show both, and the hint first.
+  function result() {
+    if (stays() || !form.fixFeedback.classList.contains('is-wrong')) return;
+    const height = view.visualViewport?.height ?? view.innerHeight, box = form.fixFeedback.getBoundingClientRect();
+    const over = lesson.code.getBoundingClientRect().bottom - height + 8;
+    if (over > 0) glide(Math.min(over, box.top - 8));
+  }
+  function glide(by) {
+    if (Math.abs(by) <= 1) return;
+    const calm = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) {
+      gliding = true;
+      view.clearTimeout(rest);
+      rest = view.setTimeout(arrived, 900);
+    }
+    view.scrollBy({top: by, behavior: calm ? 'instant' : 'smooth'});
+  }
+  function arrived() {
+    if (!gliding) return;
+    gliding = false;
+    moved = view.performance.now();
   }
 
   function open(id, {push = true, focus = true, place = true} = {}) {
     const item = row(id), before = item.getBoundingClientRect().top;
-    current = id;
+    current = root.dataset.current = id;
+    // Said once, where the learner was typing.
+    if (!lesson.storage.classList.contains('is-problem')) lesson.storage.textContent = '';
     for (const other of rows) {
       other.open = other === item;
       const summary = other.querySelector('summary');
@@ -179,6 +224,7 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
     const id = named() ?? (view.location.hash ? null : 'read');
     if (id && id !== current) open(id, {push: false});
   }, 50));
+  listen(view, 'scrollend', arrived);
   listen(wide, 'change', arrange);
   if (view.visualViewport) listen(view.visualViewport, 'resize', follow);
   let closed = [];
@@ -196,11 +242,11 @@ export function mountSteps(lesson, {loadFix, loadExample, save}) {
   // Nothing has gone from under a finger yet.
   moved = -Infinity;
   return {
-    open, changed, render,
+    open, changed, render, built: offer.built,
     get step() { return current; },
     get ran() { return ran; },
     get told() { return told; },
-    reset() { ran = ''; open('read', {focus: false, place: false}); },
+    reset() { ran = ''; offer.remove(); open('read', {focus: false, place: false}); },
     remove() { cleanup.forEach(undo => undo()); },
   };
 }

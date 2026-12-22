@@ -9,9 +9,13 @@ import { reveal } from './router.mjs';
 import * as chapter from './chapters/pilot.mjs';
 
 let page = null;
+// The lesson in steps shows the two warnings once, in the first-start dialog.
+// A learner who closed the dialog before that change sees it once more.
+const inSteps = Boolean(document.querySelector('[data-steps]'));
 const runner = mountCodeRunner({
     appId: 'typed-input-prototype',
     runLabel: 'Build and run',
+    introVersion: inSteps ? 2 : 1,
     headerTargets: ['header .header-actions'],
     // Startup counts towards the limit, and a first start over a slow
     // connection takes minutes. Programs have their own 30 second limit.
@@ -101,6 +105,13 @@ if (panel) {
 // screen the first time the browser fetches Linux.
 const intro = document.getElementById('code-runner-intro-dialog');
 if (intro) {
+  if (inSteps) {
+    const warning = document.createElement('p');
+    warning.id = 'runner-intro-safety';
+    warning.innerHTML = '<strong>Use trusted code only. Keep secrets out of the guest.</strong>';
+    intro.querySelector('h2').after(warning);
+    intro.setAttribute('aria-describedby', warning.id + ' ' + intro.getAttribute('aria-describedby'));
+  }
   const sources = document.createElement('section');
   sources.className = 'runner-sources';
   sources.setAttribute('aria-labelledby', 'runner-intro-sources');

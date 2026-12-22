@@ -29,7 +29,6 @@
 .is-steps .lesson-predict{margin-top:.8rem}
 .is-steps .lesson-question{margin:0 0 .4rem}
 .is-steps .lesson-result:empty,.is-steps [data-fix-back],[data-step-empty][hidden]{display:none}
-.is-steps .safety-note{margin:.2rem 0 .6rem}
 .step-code{margin-top:.6rem}
 :root:not(.has-scripts) .step-code,:root:not(.has-scripts) .step-next,:root:not(.has-scripts) [data-step-empty],:root:not(.has-scripts) .ways{display:none}
 .step-code .pilot-snippet{font-size:13px}
@@ -41,9 +40,6 @@
 .is-pinned .steps-bench{display:block;min-width:0;border:1px solid var(--line);border-radius:.75rem;background:var(--card);padding:.7rem .9rem}
 .is-pinned [data-slot],.is-pinned .step-code:has([data-slot]){display:none}
 [data-bench-controls]{margin-bottom:.6rem}
-.is-pinned .compiler-choice{display:inline-grid;grid-template-columns:auto 1fr;gap:0 .5rem}
-.is-pinned .compiler-choice small{grid-column:2}
-.is-pinned .lesson-run .safety-note{margin-top:.8rem}
 .bench-tabs{display:none}
 @media(max-width:47.99rem){
 .is-pinned .steps-bench{position:sticky;top:0;z-index:2;max-height:50vh;overflow:auto;overscroll-behavior:contain;margin:0 0 .7rem;box-shadow:0 .3rem .8rem rgb(0 0 0/.18)}
@@ -71,6 +67,36 @@
 .is-steps .lesson-fix-feedback{margin:.7rem 0}
 .check-more>summary{display:flex;align-items:center;min-height:44px}
 /* One main button at a time. */
-[data-bench-controls] .controls:has([data-check]:not([hidden])) [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
+[data-bench-controls] .controls:has([data-check]:not([hidden])) [data-build],
+.is-pinned[data-current=read] [data-build],.is-pinned[data-current=why] [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
 @media(max-width:47.99rem){.is-pinned .lesson-fix-feedback,.is-pinned .lesson-feedback{scroll-margin-top:52vh}}
 .is-steps .step .lesson-done{margin:.7rem 0}
+
+/* The code, one button, the output and the question. The rest shows when it is news. */
+.is-steps [data-status]:empty,.is-steps [data-fix-load]{display:none}
+/* A line of its own under the editor, kept free: the cursor's place shows there while
+   the editor has the focus, and the first edit's note once. Neither moves the page. */
+.is-steps .lesson-code{position:relative;padding-bottom:1.35rem!important}
+.is-steps .lesson-code .pilot-position,.is-steps .lesson-code .edit-note{position:absolute;bottom:0;margin:0;font-size:.8rem;line-height:1.2rem}
+.is-steps .lesson-code .pilot-position{right:.3rem;visibility:hidden}
+.is-steps .lesson-code textarea:focus~.pilot-position{visibility:visible}
+.is-steps .lesson-code .edit-note{left:.3rem;color:var(--muted)}
+.is-steps .lesson-code .edit-note.is-problem{position:static;color:inherit;font-weight:650}
+@media(max-width:26rem){.is-steps .edit-note:not(:empty)~.pilot-position{display:none}}
+.slow-offer{margin:1rem 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:.6rem}
+.slow-offer p{margin:0}
+.slow-offer .controls{margin-top:.7rem}
+/* The stand-in for the course's Settings. */
+#settings-open{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:44px;margin-left:.5rem}
+@media(max-width:40rem){#settings-open{order:-1;margin-left:auto}#settings-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.site-header .brand{order:-2}}
+#settings-stand-in{width:min(26rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;margin:auto;padding:1.2rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.75rem}
+#settings-stand-in::backdrop{background:#0009}
+#settings-stand-in h2{font-size:1.2rem;margin:0}
+#settings-stand-in fieldset{margin-top:1rem}
+#settings-stand-in label{display:block;min-height:44px;padding:.6rem 0}
+.stand-in-note{font-size:.88rem;color:var(--muted);margin:.4rem 0}
+.is-steps .bar [data-reset].is-same{visibility:hidden}
+.pilot-lesson .is-steps .lesson-card .pilot-output-heading{margin-top:1rem}
+body>.runner-status-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The hint may ask about the example. Before that it is one more thing to read. */
+[data-result]:not(:has([data-fix-feedback].is-wrong:not([hidden])))+.step-code{display:none}
