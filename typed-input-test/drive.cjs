@@ -40,7 +40,9 @@ async function local(){
  const own=process.env.SITE?await local():null;
  const b=await playwright[engine].launch({...own?.options,...(engine==='chromium'&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})});
  const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,hasTouch:true,...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
- const errors=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});page.on('dialog',d=>d.accept());
+ // Taking a screenshot adds a style to the page, which the page's own policy may refuse.
+ let shooting=false;const errors=[],during=[];page.on('pageerror',e=>errors.push(String(e)));page.on('console',m=>{if(m.type()==='error')(shooting?during:errors).push(m.text()+' '+(m.location()?.url??''))});
+ const failed=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.status()+' '+r.url())});page.on('dialog',d=>d.accept());
  // What the live C Foundry course keeps in this browser, on the same site.
  const kept={'c-foundry:pilot:values-2':'{"done":true}','c-foundry:compiler':'tinycc'};
  await page.addInitScript(([c,first,kept])=>{for(const k in kept)localStorage.setItem(k,kept[k]);
@@ -49,7 +51,7 @@ async function local(){
  await page.waitForFunction(()=>document.querySelector('[data-build]').getAttribute('aria-disabled')==='false');
  const status=()=>page.textContent(L+'[data-status]'),out=()=>page.textContent(L+'[data-output]');
  const until=async(re,name)=>{const t=Date.now();await page.waitForFunction(([s,re])=>new RegExp(re).test(document.querySelector(s).textContent),[L+'[data-status]',re.source],{timeout:240000,polling:20});console.log(`${engine} ${comp} ${W} ${name}: ${Date.now()-t} ms  | ${await status()}`)};
- const shot=async(name,sel)=>{if(!shots)return;await page.screenshot({path:`${OUT}${name}-${W}.png`});if(sel)await page.locator(sel).screenshot({path:`${OUT}${name}-part-${W}.png`})};
+ const shot=async(name,sel)=>{if(!shots)return;await page.waitForTimeout(100);shooting=true;await page.screenshot({path:`${OUT}${name}-${W}.png`});if(sel)await page.locator(sel).screenshot({path:`${OUT}${name}-part-${W}.png`});await page.waitForTimeout(100);shooting=false;};
  const overflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'no sideways scroll');
  const F=L+'.program-row input';const enter=async(t,tap)=>{await page.fill(F,t);tap?await page.tap(L+'.program-enter'):await page.press(F,'Enter')};
  const focused=()=>page.evaluate(()=>document.activeElement.matches('.program-row input'));
@@ -149,6 +151,7 @@ int main(void) {
  assert.deepEqual(Object.fromEntries(Object.entries(store).filter(([k])=>k.startsWith('c-foundry'))),kept);
  console.log('keys',Object.keys(store).filter(k=>!k.startsWith('c-foundry')).join(' '));
  if(own)console.log('not found',JSON.stringify(own.missing));
+ console.log('failed requests',JSON.stringify(failed));console.log('errors during screenshots',JSON.stringify([...new Set(during)]));
  console.log('errors',JSON.stringify(errors));assert.deepEqual(errors,[]);console.log('PASS',engine,comp,W,first?'first visit':'');
  await b.close();own?.close();process.exit(0);
 })().catch(e=>{console.error('FAIL',e);process.exit(1)});
