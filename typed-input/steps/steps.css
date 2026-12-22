@@ -1,0 +1,76 @@
+/* A lesson as a list of steps. The colours and the cards are the course's own. */
+.ways{margin:1rem 0;padding:.7rem 1rem;border:1px solid var(--line);border-radius:.6rem;font-size:.92rem}
+.ways p{margin:0 0 .2rem;font-weight:650}
+.ways ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 1.2rem}
+.ways li{margin:0;padding:0}
+.ways a{display:inline-flex;align-items:center;min-height:44px}
+.lesson-form.is-steps{display:block}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;min-width:0}
+.pilot-lesson .steps>li{margin:0;padding:0;min-width:0}
+.step{border:1px solid var(--line);border-radius:.75rem;background:var(--card)}
+.step>summary{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .7rem;min-height:52px;padding:.5rem .9rem;color:var(--ink);list-style:none;border-radius:.75rem}
+.step>summary::-webkit-details-marker{display:none}
+.step-number{flex:none;display:grid;place-items:center;width:1.8rem;height:1.8rem;border:1.5px solid var(--muted);border-radius:50%;font-weight:700;font-size:.9rem;color:var(--muted)}
+.step-title{font-weight:700}
+.step-result{flex-basis:100%;padding-left:2.5rem;font-size:.92rem;color:var(--muted);overflow-wrap:anywhere}
+.step-result:empty{display:none}
+.is-ready .step[open]>summary .step-result{display:none}
+.is-ready .step[open]{border-color:var(--accent)}
+.step[open]>summary .step-number{color:var(--card);background:var(--accent);border-color:var(--accent)}
+.step.is-done>summary .step-number{font-size:0;color:var(--card);background:var(--done);border-color:var(--done)}
+.step.is-done>summary .step-number::before{content:"\2713" / "";font-size:.95rem}
+.step-body{padding:0 .9rem .9rem}
+.step-body>p:first-child{margin-top:.2rem}
+.step-next{margin:1rem 0 0}
+.step-next button{min-height:48px}
+/* Inside a step the parts need no card of their own. */
+.pilot-lesson .is-steps .lesson-card{border:0;padding:0;background:none}
+.pilot-lesson .is-steps .lesson-fix{border:0}
+.is-steps .lesson-predict{margin-top:.8rem}
+.is-steps .lesson-question{margin:0 0 .4rem}
+.is-steps .lesson-result:empty,.is-steps [data-fix-back],[data-step-empty][hidden]{display:none}
+.is-steps .safety-note{margin:.2rem 0 .6rem}
+.step-code{margin-top:.6rem}
+:root:not(.has-scripts) .step-code,:root:not(.has-scripts) .step-next,:root:not(.has-scripts) [data-step-empty],:root:not(.has-scripts) .ways{display:none}
+.step-code .pilot-snippet{font-size:13px}
+.step-code>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;font-size:.95rem}
+.is-steps .lesson-explain{margin-top:.6rem}
+.is-steps .lesson-done{margin-top:.8rem}
+/* The place for the code and the output when they stay. */
+.steps-bench{display:none}
+.is-pinned .steps-bench{display:block;min-width:0;border:1px solid var(--line);border-radius:.75rem;background:var(--card);padding:.7rem .9rem}
+.is-pinned [data-slot],.is-pinned .step-code:has([data-slot]){display:none}
+[data-bench-controls]{margin-bottom:.6rem}
+.is-pinned .compiler-choice{display:inline-grid;grid-template-columns:auto 1fr;gap:0 .5rem}
+.is-pinned .compiler-choice small{grid-column:2}
+.is-pinned .lesson-run .safety-note{margin-top:.8rem}
+.bench-tabs{display:none}
+@media(max-width:47.99rem){
+.is-pinned .steps-bench{position:sticky;top:0;z-index:2;max-height:50vh;overflow:auto;overscroll-behavior:contain;margin:0 0 .7rem;box-shadow:0 .3rem .8rem rgb(0 0 0/.18)}
+/* While the program waits, the keyboard covers half of the screen: the page scrolls the field into view instead. */
+.is-pinned.is-waiting .steps-bench{position:static;max-height:none}
+.is-pinned .bench-tabs{display:flex;gap:.5rem;margin:.5rem 0}
+.bench-tabs button{flex:1}
+.bench-tabs [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.is-pinned [data-show=code] .lesson-run,.is-pinned [data-show=output] .lesson-code{display:none}
+.is-pinned .steps>li{scroll-margin-top:52vh}
+}
+@media(min-width:48rem){
+/* The page stays as tall as the screen, so it never slides when a step gets shorter. */
+.is-pinned{display:grid!important;min-height:100vh;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:1rem;align-items:start}
+.is-pinned .steps-bench{position:sticky;top:.5rem;max-height:calc(var(--seen,100vh) - 1rem);overflow:auto;padding:.7rem}
+/* The pinned column has the whole height to itself. */
+.is-pinned .steps-bench{grid-column:1;grid-row:1/span 3}
+.is-pinned .steps,.is-pinned .lesson-again{grid-column:2}
+}
+@media(min-width:48rem) and (max-width:64rem){
+.is-pinned .lesson-code textarea{font-size:14px;padding:.6rem}
+}
+@media print{.steps-bench{position:static!important;max-height:none!important}.step-next{display:none}}
+.is-steps [data-slot=code]:not(:first-child)>.lesson-code{margin-top:.8rem}
+.is-steps .lesson-fix-feedback{margin:.7rem 0}
+.check-more>summary{display:flex;align-items:center;min-height:44px}
+/* One main button at a time. */
+[data-bench-controls] .controls:has([data-check]:not([hidden])) [data-build]{background:var(--card);color:inherit;border-color:var(--line)}
+@media(max-width:47.99rem){.is-pinned .lesson-fix-feedback,.is-pinned .lesson-feedback{scroll-margin-top:52vh}}
+.is-steps .step .lesson-done{margin:.7rem 0}

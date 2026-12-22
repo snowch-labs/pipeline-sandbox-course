@@ -39,9 +39,10 @@ async function launch(){
  const b=await playwright[engine].launch({...own?.options,...(engine==='chromium'&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})});
  return {b,own,async close(){await b.close();own?.close();}};
 }
-// A page as a learner's phone or tablet opens it. kept: what other pages on this site have saved.
-async function open({b},{width,compiler='tinycc',first=false,theme='light',kept={}}){
- const height=HEIGHTS[width];
+// A page as a learner's phone or tablet opens it. at: the rest of the address.
+// size: a height other than the usual one. kept: what other pages on this site have saved.
+async function open({b},{width,compiler='tinycc',first=false,theme='light',kept={},at='',size}){
+ const height=size??HEIGHTS[width];
  const ctx=await b.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:true,colorScheme:theme,...(process.env.FONT?{bypassCSP:true}:{}),...(engine==='firefox'?{}:{isMobile:true})});const page=await ctx.newPage();
  // Taking a screenshot adds a style to the page, which the page's own policy may refuse.
  // Chrome asks for the site's favicon.ico, which no page here names and the site does not have.
@@ -51,7 +52,7 @@ async function open({b},{width,compiler='tinycc',first=false,theme='light',kept=
  page.on('dialog',d=>{seen.dialogs.push(d.message());return seen.answer?d.accept():d.dismiss();});
  await page.addInitScript(([c,first,kept])=>{if(sessionStorage.getItem('test-set-up'))return;sessionStorage.setItem('test-set-up','1');for(const k in kept)localStorage.setItem(k,kept[k]);
   if(!first)localStorage.setItem('typed-input-prototype:code-runner-intro:1','1');if(c==='tinycc')localStorage.setItem('typed-input-prototype:compiler','tinycc')},[compiler,first,kept]);
- await page.goto(PAGE);assert.equal(await page.title(),'Prototype: typed input (not a course)');
+ await page.goto(PAGE+at);assert.equal(await page.title(),at.startsWith('steps')?'Prototype: a lesson in steps (not a course)':'Prototype: typed input (not a course)');
  const ready=()=>page.waitForFunction(()=>document.querySelector('[data-build]').getAttribute('aria-disabled')==='false');await ready();
  if(process.env.FONT){await page.addStyleTag({content:`body,button,input,summary,h1,h2{font-family:"${process.env.FONT}"!important}`});await page.waitForTimeout(100);}
  const text=s=>page.textContent(L+s);

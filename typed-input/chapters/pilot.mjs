@@ -2,6 +2,7 @@ import { buildHint, compareOutput, compilerLimitReached, COMPILER_LIMIT_OUTPUT, 
   inputHint, judgeInputs, sizeMessage } from './messages.mjs';
 import { chooseCompiler, chosenCompiler } from '../machine.mjs';
 import { clip, mountProgramInput, transcript } from '../shell/program-input.mjs';
+import { mountSteps } from './steps.mjs';
 
 const EARLIER = 'This output is from an earlier visit. Choose Build and run to update it.';
 const EMPTY = 'Output appears here after you build and run.';
@@ -50,19 +51,21 @@ function formOf(article) {
   const section = article.querySelector('[data-fix]');
   if (!section) return null;
   const box = article.querySelector('[data-predict]');
+  // A lesson in steps (data-steps) has no box to fold, so these parts may be missing.
+  const part = selector => box?.querySelector(selector) ?? document.createElement('span');
   const text = selector => section.querySelector(selector)?.textContent;
   const hints = [...section.querySelectorAll('template[data-fix-hint]')];
   const variantTarget = text('[data-fix-variant-target]');
   return {
     box, section,
-    summary: box?.querySelector('summary'),
-    step: box?.querySelector('[data-predict-step]'),
-    result: box?.querySelector('[data-predict-result]'),
+    summary: part('summary'),
+    step: part('[data-predict-step]'),
+    result: part('[data-predict-result]'),
     choices: box?.querySelector('[data-choices]'),
     radios: box ? [...box.querySelectorAll('input[type=radio]')] : [],
     guess: box?.querySelector('[data-guess]'),
     skip: box?.querySelector('[data-skip]'),
-    feedback: box?.querySelector('[data-predict-feedback]'),
+    feedback: article.querySelector('[data-predict-feedback]'),
     explain: article.querySelector('[data-explain]'),
     announce: article.querySelector('[data-announce]'),
     answer: box?.dataset.answer,
@@ -172,6 +175,10 @@ export function mount(main, {runner, environment}) {
     // A lesson whose program asks for input (data-typed), its field and
     // transcript, and the program that is running or waiting.
     typed: article.dataset.typed,
+    // A lesson as a list of steps, and what it kept: the step and how the run ended.
+    stepped: 'steps' in article.dataset,
+    steps: null,
+    kept: null,
     input: null,
     session: null,
   }));
@@ -208,13 +215,14 @@ export function mount(main, {runner, environment}) {
       lesson.form.load.setAttribute('aria-disabled', String(lesson.busy));
       if (lesson.form.back) lesson.form.back.setAttribute('aria-disabled', String(lesson.busy));
     }
+    lesson.steps?.changed();
   }
 
   function record(lesson) {
     if (!lesson.form) return {code:lesson.code.value, output:lesson.saved, done:lesson.done};
     keepDraft(lesson);
     return {form:2, mode:lesson.mode, code:lesson.example, fix:lesson.fix, choice:lesson.choice, marked:lesson.marked,
-      output:lesson.saved, done:lesson.done};
+      output:lesson.saved, done:lesson.done, ...(lesson.steps ? {step:lesson.steps.step, ran:lesson.steps.ran, told:lesson.steps.told} : {})};
   }
 
   // Whether the lesson holds anything worth keeping.
@@ -228,6 +236,7 @@ export function mount(main, {runner, environment}) {
     try {
       localStorage.setItem(lesson.key, JSON.stringify(record(lesson)));
       if (lesson.again) lesson.again.closest('[data-again-row]').hidden = !worthKeeping(lesson);
+      lesson.steps?.render();
       lesson.storage.textContent = lesson.mode === 'fix' ? 'Draft saved in this browser. Reset faulty program clears it.' : 'Draft saved in this browser. Reset example clears it.';
     } catch {
       lesson.storage.textContent = 'Browser storage unavailable. Copy your code before leaving.';
@@ -664,6 +673,12 @@ export function mount(main, {runner, environment}) {
       });
       nodes.push(list);
     }
+    // In steps the result is short, so that the hint and the code fit on one screen.
+    if (lesson.stepped && nodes.length > 1) {
+      const more = element('details', '', 'check-more');
+      more.append(element('summary', 'See what the check typed'), ...nodes.splice(1));
+      nodes.push(more);
+    }
     box.hidden = false;
     box.classList.toggle('is-wrong', !verdict.pass);
     const heading = element('strong', verdict.pass ? 'Fixed.' : 'Not fixed yet.');
@@ -806,6 +821,7 @@ export function mount(main, {runner, environment}) {
       lesson.fix = typeof draft.fix === 'string' ? draft.fix : null;
       lesson.choice = asText(draft.choice);
       lesson.marked = draft.marked === true;
+      if (lesson.stepped) lesson.kept = {step: draft.step, ran: asText(draft.ran), told: draft.told};
       lesson.mode = draft.mode === 'fix' && lesson.marked && lesson.fix !== null ? 'fix' : 'example';
     }
     lesson.code.value = lesson.mode === 'fix' ? lesson.fix : lesson.example;
@@ -875,7 +891,7 @@ export function mount(main, {runner, environment}) {
 
   function renderFix(lesson) {
     const {form} = lesson;
-    const shown = lesson.marked;
+    const shown = lesson.marked || lesson.stepped;
     form.section.hidden = !shown;
     form.section.classList.toggle('is-shown', shown);
     form.load.firstChild.textContent = lesson.mode === 'fix' ? 'Load the faulty program again' :
@@ -941,7 +957,7 @@ export function mount(main, {runner, environment}) {
     // the instruction are close together. It reopens with a tap.
     if (lesson.form.box) lesson.form.box.open = false;
     if (lesson.form.explain) lesson.form.explain.open = false;
-    lesson.code.focus();
+    if (!lesson.stepped) lesson.code.focus();
   }
 
   // Answer the question again. The choices come back, and what gives the answer
@@ -965,6 +981,7 @@ export function mount(main, {runner, environment}) {
     controls(lesson);
     lesson.status.textContent = lesson.code.value === lesson.code.defaultValue ? 'Choose an answer, then choose Build and run.' :
       'Choose an answer. The question is about the program as given, so choose Reset example, then Build and run.';
+    lesson.steps?.open('read');
     (form.guess ?? form.radios[0])?.focus();
   }
 
@@ -1002,6 +1019,7 @@ export function mount(main, {runner, environment}) {
       renderPredict(lesson);
       renderFix(lesson);
     }
+    lesson.steps?.reset();
     progress();
     controls(lesson);
     position(lesson);
@@ -1075,14 +1093,19 @@ export function mount(main, {runner, environment}) {
         save(lesson);
       });
     }
+    const loadExample = () => switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
     form.load.addEventListener('click', () => loadFix(lesson));
     form.check?.addEventListener('click', () => checkFix(lesson));
     form.guessAgain?.addEventListener('click', () => guessAgain(lesson));
     form.back?.addEventListener('click', () => {
       if (lesson.busy) return;
-      switchTo(lesson, 'example', lesson.example, 'The example is back in the editor. Your work on the faulty program is kept.');
+      loadExample();
       lesson.code.focus();
     });
+    if (lesson.stepped) {
+      lesson.steps = mountSteps(lesson, {loadFix: () => loadFix(lesson), loadExample, save: () => { if (worthKeeping(lesson)) save(lesson); }});
+      cleanup.push(() => lesson.steps.remove());
+    }
   }
 
   showCompiler();

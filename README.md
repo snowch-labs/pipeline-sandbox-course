@@ -15,3 +15,4 @@ runtime or guest.
   type into while it runs. `.github/workflows/typed-input.yml` puts it on
   Pages beside the last offline test site, by hand. It starts the published
   runtime-linux release from that repository's Pages and holds no runtime file.
+  `typed-input/steps/` shows the same lesson step by step.
