@@ -1,0 +1,229 @@
+// Learner-facing messages of the chapter runner. No DOM, so tests can import it.
+
+// The whole of main.c goes to the guest, never cut short. The guest limits
+// every file a command writes to 48 KB (ulimit -f 96 in the shared guest
+// interface), so a larger main.c, with the newline the page adds, is refused.
+export const MAX_SOURCE_BYTES = 48 * 1024;
+// GCC writes working files (assembly, object file) and the program, which are
+// often twice the size of main.c. The page lets the compiler step alone write
+// up to 1 MB; the program itself still runs under the 48 KB limit.
+export const COMPILER_FILE_KB = 1024;
+const encoder = new TextEncoder();
+
+// Exit statuses above 128 mean the program was stopped by a signal.
+const EXIT_MEANINGS = {
+  134: 'the program stopped itself (abort)',
+  136: 'arithmetic error, such as dividing a whole number by zero',
+  137: 'the program was stopped by force',
+  139: 'segmentation fault (the program used memory it is not allowed to use)',
+  153: 'output limit reached (the program wrote more than about 48 KB)'
+};
+
+export function exitMessage(status) {
+  const meaning = EXIT_MEANINGS[status];
+  return 'Program exited with status ' + status + (meaning ? ': ' + meaning + '.' : '.');
+}
+
+export function sizeMessage(text) {
+  const bytes = encoder.encode(text + '\n').length;
+  if (bytes <= MAX_SOURCE_BYTES) return '';
+  return 'main.c is ' + Math.ceil(bytes / 1024) + ' KB. This page builds files up to ' +
+    MAX_SOURCE_BYTES / 1024 + ' KB. Make it shorter, then build again.';
+}
+
+// GCC reports the file limit as an internal compiler error and asks for a bug
+// report. Neither is true here, so the page explains the limit instead.
+const FILE_LIMIT = /File size limit exceeded/;
+export const COMPILER_LIMIT_OUTPUT = 'GCC stopped because the files it makes for this program grew past ' +
+  COMPILER_FILE_KB / 1024 + ' MB, the limit on this page. This is not a mistake in your code. ' +
+  'Make the program smaller, then build again.';
+
+export function compilerLimitReached(errors) {
+  return FILE_LIMIT.test(errors);
+}
+
+// Curly quotation marks, often pasted from a document. C needs straight ones.
+export const CURLY_QUOTES = /[\u2018\u2019\u201C\u201D]/;
+// GCC's linker, then TinyCC's.
+const NO_MAIN = /undefined reference to `main'|undefined symbol 'main'/;
+
+// A plain hint for a failed build, or '' when there is none.
+export function buildHint(source, errors, compiler = 'gcc') {
+  if (CURLY_QUOTES.test(source))
+    return 'main.c contains curly quotation marks (“ ” or ‘ ’). They often come from copying code out of a document. ' +
+      'C needs straight quotation marks: retype them in the editor.';
+  if (NO_MAIN.test(errors))
+    return (compiler === 'tinycc' ? 'TinyCC' : 'GCC') + ' found no function called main. Every program needs one, because the program starts there. ' +
+      'This message comes from the linker, the last step of a build, so it has no line number. ' +
+      'Start with the include line and main as in Lesson 1.1, and check the spelling of main.';
+  return '';
+}
+
+// Compares a program's output with a chapter task's target, or with the
+// expected output of a lesson's fix step (noun). Spaces at the end of a line
+// and the newline at the end of the output are not checked, because they are
+// invisible in Output, but the learner is told when they differ.
+export function compareOutput(out, target, noun = 'the target') {
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
+  if (out === target + '\n') return 'Your output matches ' + noun + '.';
+  if (out === '') return 'Your program printed nothing. ' + Noun + ' has ' + lines(target.split('\n').length) + '.';
+  const want = target.split('\n');
+  const got = out.split('\n');
+  const finalNewline = out.endsWith('\n');
+  if (finalNewline) got.pop();
+  const trimmed = got.map(line => line.replace(/[ \t]+$/, ''));
+  for (let index = 0; index < Math.max(want.length, trimmed.length); index += 1) {
+    if (trimmed[index] === want[index]) continue;
+    if (index >= want.length)
+      return trimmed.slice(index).every(line => line === '') ?
+        'Your output has an extra empty line after line ' + index + '. Check for one \\n too many.' :
+        'Your output has more lines than ' + noun + '. It should end after line ' + index + '.';
+    if (index >= trimmed.length)
+      return 'Your output stops after line ' + index + '. ' + Noun + ' has ' + lines(want.length) + '.';
+    const line = 'Line ' + (index + 1) + ' of your output differs from ' + noun;
+    if (trimmed[index].toLowerCase() === want[index].toLowerCase()) return line + ' in capital letters.';
+    if (trimmed[index].replace(/\s+/g, '') === want[index].replace(/\s+/g, '')) return line + ' in its spaces.';
+    return line + '.';
+  }
+  const ignored = [];
+  const spaced = got.findIndex((text, index) => text !== trimmed[index]);
+  if (spaced >= 0) ignored.push('a space at the end of line ' + (spaced + 1));
+  if (!finalNewline) ignored.push('no newline at the end of the last line');
+  return 'Your output matches ' + noun + ', apart from ' + ignored.join(' and ') + ', which the check ignores.';
+}
+
+function lines(count) {
+  return count + (count === 1 ? ' line' : ' lines');
+}
+
+// The check of a lesson's "Fix this code" step, on the runtime's real reply:
+// the build, the run, the compiler's warnings and, where the step asks for it,
+// a run of a copy with one value changed. Returns the phase the attempt
+// reached ('pass' when it is fixed) and the index of the hint to show, or -1
+// for the lesson's general hint. A hint names its phase and may also need a
+// pattern in the errors, the output, the warnings or the source. The patterns
+// only choose a hint; they never pass an attempt. A source rule can stop one.
+export function fixVerdict(result, spec) {
+  const {compile = null, run = null, variant, warnings = '', source = ''} = result;
+  const matches = (out, target) => compareOutput(out, target).startsWith('Your output matches');
+  let phase;
+  if (compile && (compile.expired || compile.status)) phase = 'build';
+  else if (!run || run.expired || run.status === 124) phase = 'timeout';
+  else if (run.status) phase = 'status';
+  // A source rule: a hint with phase "source" names a construct the fix must not
+  // use, such as a conversion for another type that prints the right value only
+  // by luck. It blocks the pass whatever the output, and gives its own hint.
+  else if (sourceRule(spec, source) >= 0) phase = 'source';
+  else if (!matches(run.out, spec.target)) phase = 'output';
+  else if (spec.noWarnings && warnings.trim()) phase = 'warning';
+  else if (spec.variant && (!variant || variant.missing)) phase = 'variant-missing';
+  else if (spec.variant && (!variant.compile || variant.compile.status || variant.compile.expired || !variant.run)) phase = 'variant-error';
+  else if (spec.variant && (variant.run.status || variant.run.expired || !matches(variant.run.out, spec.variant.target))) phase = 'variant-fail';
+  else return {phase: 'pass', pass: true, hint: -1};
+  // The faulty program as given gets the general hint.
+  if (normalise(source) === normalise(spec.faulty ?? '')) return {phase, pass: false, hint: -1};
+  const output = run ? run.out.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n+$/, '') : '';
+  const tests = {error: compile?.err ?? '', output, warning: warnings, source};
+  const hint = (spec.hints ?? []).findIndex(item => item.phase === phase &&
+    ['error', 'output', 'warning', 'source'].every(name => item[name] === undefined || new RegExp(item[name], 'm').test(tests[name])) &&
+    (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
+  return {phase, pass: false, hint};
+}
+
+// What the status line says when a program on a terminal has ended. turn: the
+// runtime's last answer. timeout: the seconds it may run between inputs.
+export function endMessage(turn, timeout) {
+  if (turn.state === 'time') return 'The program was stopped. It ran for ' + timeout + ' seconds without ending or waiting for you. Look for a loop that never ends.';
+  if (turn.state === 'output') return 'The program was stopped. It kept printing and never waited for you. Look for a loop that never ends.';
+  if (turn.state === 'stop') return 'You stopped the program.';
+  if (turn.state === 'gone') return 'The program is no longer running. Choose Run last build to run it again.';
+  return turn.status ? exitMessage(turn.status) : 'The program ended.';
+}
+
+// The check of a fix step whose program asks for input. sets: what the page
+// typed, and what the program should show, {lines, turns, end}. turns[0] is
+// what it prints before its first input, and turns[n] what it prints after
+// line n. results: the runtime's result for each set.
+// Every set must match in every turn. The page typed each line only when the
+// program waited, so the turns do not depend on speed. As in compareOutput,
+// spaces at the ends of lines and one last newline are not compared.
+// Returns {pass, passed: [true, false, or null when not run], first, phase, turn}: the first set that
+// failed, how, and in which turn.
+//   time, flood  it never ended or asked: it ran on, or kept printing
+//   status       it crashed, or ended with an exit status other than 0
+//   early        it ended while the set had more to type
+//   more         it asked for more after the last line
+//   output       it printed something else
+export function judgeInputs(sets, results) {
+  const shown = text => text.split('\n').map(line => line.replace(/[ \t]+$/, '')).join('\n').replace(/\n$/, '');
+  const judge = (set, result) => {
+    const last = result.turns.length - 1;
+    for (let turn = 0; turn < last; turn += 1)
+      if (shown(result.turns[turn]) !== shown(set.turns[turn] ?? '')) return {phase: 'output', turn};
+    const phase = result.state === 'time' ? 'time' : result.state === 'output' ? 'flood' : result.state === 'wait' ? 'more' :
+      result.state !== 'exit' || result.status ? 'status' : last < set.turns.length - 1 ? 'early' :
+      shown(result.turns[last]) !== shown(set.turns[last] ?? '') || result.err ? 'output' : null;
+    return phase && {phase, turn: last};
+  };
+  if (!sets.length || results.length !== sets.length) return {pass: false, passed: sets.map(() => false), first: 0, phase: 'status', turn: 0};
+  // A set after one that ran out of time was not run: it is not passed either.
+  const verdicts = sets.map((set, index) => judge(set, results[index]));
+  const first = verdicts.findIndex(Boolean);
+  return {pass: first < 0, passed: verdicts.map((item, index) => results[index].state === 'skip' ? null : !item), first, ...(first < 0 ? {} : verdicts[first])};
+}
+
+// One sentence for the set that failed: what the page typed last, and what the
+// program did.
+export function inputFailure(set, result, {phase, turn}) {
+  const after = turn ? 'After the check typed ' + (set.lines[turn - 1] === undefined ? 'the end of input' :
+    set.lines[turn - 1] ? '“' + set.lines[turn - 1] + '”' : 'an empty line') + ', your program ' : 'Before the check typed anything, your program ';
+  return after + {
+    time: 'ran on without ending or asking for more.',
+    flood: 'kept printing and never stopped.',
+    status: 'stopped with an error: ' + exitMessage(result.status).replace(/^Program exited with /, ''),
+    early: 'ended. It should have asked again.',
+    more: 'asked for more. It should have ended.',
+    output: 'did not print what it should.'
+  }[phase];
+}
+
+// The hint for a failed check, or -1 for the lesson's general hint. A hint
+// names its phase and may also need a pattern in what the program printed in
+// that turn, or in the source.
+export function inputHint(hints, phase, printed, source) {
+  return hints.findIndex(item => item.phase === phase &&
+    (item.output === undefined || new RegExp(item.output, 'm').test(printed)) &&
+    (item.source === undefined || new RegExp(item.source, 'm').test(source)) &&
+    (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(source)));
+}
+
+const normalise = text => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+// A source rule reads only the text of the program's string literals, one per
+// line, with comments dropped and each %% (a literal percent sign) removed. So a
+// rule about printf conversions never fires on the % operator or a comment.
+const sourceRule = (spec, source) => {
+  const strings = stringText(source);
+  return (spec.hints ?? []).findIndex(item => item.phase === 'source' && item.source !== undefined &&
+    new RegExp(item.source, 'm').test(strings) && (item.sourceNot === undefined || !new RegExp(item.sourceNot, 'm').test(strings)));
+};
+
+export function stringText(source) {
+  const strings = [];
+  for (let index = 0; index < source.length; index += 1) {
+    const char = source[index];
+    if (char === '/' && source[index + 1] === '/') {
+      while (index < source.length && source[index] !== '\n') index += 1;
+    } else if (char === '/' && source[index + 1] === '*') {
+      const end = source.indexOf('*/', index + 2);
+      index = end < 0 ? source.length : end + 1;
+    } else if (char === '"' || char === "'") {
+      let text = '';
+      for (index += 1; index < source.length && source[index] !== char && source[index] !== '\n'; index += 1) {
+        if (source[index] === '\\') text += source[index++];
+        text += source[index] ?? '';
+      }
+      if (char === '"') strings.push(text.replace(/%%/g, ''));
+    }
+  }
+  return strings.join('\n');
+}
