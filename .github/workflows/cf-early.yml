@@ -54,6 +54,4 @@ jobs:
           else (cd offline && npx playwright install --with-deps "$BROWSER"); fi
           [ "$TIMES" != 0 ] || unset TIMES
           cd course
-          node tests/serve-runtime.cjs "$PWD/.work/runtime/runtime-linux-v0.2.0-rc.3" .work/web/c-foundry &
-          for n in {1..60}; do curl -fsS http://127.0.0.1:8156/c-foundry/ >/dev/null 2>&1 && break; sleep 1; done
-          node tests/early-browser.cjs
+          node tests/early-browser.cjs "$PWD/.work/runtime/runtime-linux-v0.2.0-rc.3"
