@@ -1,6 +1,8 @@
 // THE TEST COPY ONLY: the panel of the trial. It lists the time of each build and what
 // the early start of Linux did, in this browser only, and copies them as a report.
-const RUNS = 'warm-try:trial-runs', OFF = 'warm-try:trial-off';
+// The version of the course, set by copy.py. Each version has its own list of times.
+const VERSION = 'a2140c8';
+const RUNS = 'warm-try:trial-runs:' + VERSION, OFF = 'warm-try:trial-off';
 const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const set = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Then it lasts until the page closes. */ } };
 const s = ms => (ms / 1000).toFixed(1) + ' s';
@@ -16,7 +18,8 @@ const words = {
   starting: 'Linux is starting early.',
   building: 'Linux builds its own tiny program.',
   done: 'The early start is done.',
-  stopped: 'Your build stopped the tiny one.',
+  waited: 'Your build ended the tiny one.',
+  restarted: 'The tiny build took too long, so Linux started again for your build.',
   refused: 'A file was not on this device, so the early start ended.',
   off: 'No early start in this visit.',
 };
@@ -32,6 +35,7 @@ box.open = true;
 box.innerHTML = `<summary>Trial: does an early start of Linux help?</summary>
 <label><input type="checkbox" data-trial-on> Start Linux early (the page reloads)</label>
 <p data-trial-note role="status"></p>
+<p>Scroll the page in the first ten seconds, and note if the page sticks.</p>
 <ol data-trial-list></ol>
 <p><button type="button" class="button" data-trial-copy>Copy the report</button> <button type="button" class="button" data-trial-clear>Clear the list</button></p>
 <textarea data-trial-text aria-label="The report" readonly rows="6" hidden></textarea>`;
@@ -46,7 +50,7 @@ function show() {
   part('note').textContent = on() ? note : 'The early start is off.';
   part('list').replaceChildren(...runs.map(run => Object.assign(document.createElement('li'), {textContent: line(run)})));
 }
-const text = () => ['C Foundry trial: early start of Linux', new Date().toISOString(), navigator.userAgent,
+const text = () => ['C Foundry trial: early start of Linux, version ' + VERSION, new Date().toISOString(), navigator.userAgent,
   `Screen ${screen.width} x ${screen.height}, ${navigator.hardwareConcurrency ?? '?'} cores, memory ${navigator.deviceMemory ?? '?'} GB as the browser tells it`,
   'Battery now: ' + (battery ? Math.round(battery.level * 100) + ' %' + (battery.charging ? ', charging' : '') : 'the browser does not tell'),
   ...runs.map((run, at) => `${at + 1}. ${line(run)}${run.battery === undefined ? '' : `. Battery ${run.battery} %`}`),

@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
     await page.goto(at);
     await ready();
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex');
+    assert.equal(await count(), 0);
     assert.match(await page.textContent('.copy-note'), /not the course/);
     assert.ok(await page.locator('#source-and-licences a').count() > 2);
     await build();
@@ -38,6 +39,7 @@ const assert = require('node:assert/strict');
     await build();
     await page.locator('[data-trial-copy]').click();
     console.log(await page.inputValue('[data-trial-text]'));
+    assert.ok((await page.inputValue('[data-trial-text]')).includes('version ' + /at ([0-9a-f]{7})/.exec(await (await context.request.get(new URL('../../../COPY.txt', at).href)).text())[1]));
     // The live course's own work is not touched.
     assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('c-foundry'))), []);
     assert.deepEqual(errors, []);

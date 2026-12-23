@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = 'fdb31a5fbe282f86a9236f3987850f2228c658a1'
+COMMIT = 'a2140c89394c8a77466fc0a2a713368cf6d6e2c9'
 NAME = 'warm-try'
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / 'warm-try'
@@ -67,6 +67,7 @@ def main(checkout):
     css = OUT / 'course.css'
     css.write_text(css.read_text() + CSS)
     shutil.copyfile(HERE / 'trial.mjs', OUT / 'trial.mjs')
+    change(OUT / 'trial.mjs', ('@VERSION@', COMMIT[:7], 1))
     (OUT / 'COPY.txt').write_text(
         f'A copy for testing, not a course. Made by warm-try-test/copy.py from\nhttps://github.com/snowch-labs/c-foundry at {COMMIT}.\n')
 

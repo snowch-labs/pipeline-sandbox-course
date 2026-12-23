@@ -13,11 +13,12 @@
 <link rel="stylesheet" href="../../../shell/runtime-recovery.css">
 <link rel="stylesheet" href="../../../shell/app-status.css">
 <link rel="stylesheet" href="../../../shell/manuals.css">
+<link rel="stylesheet" href="../../../shell/program-input.css">
 <script src="../../../theme.js"></script>
 <script type="module" src="../../../app.mjs"></script>
 <header class="site-header"><a class="brand" href="../../../" data-home><span aria-hidden="true">C</span> C Foundry</a><small data-subtitle>C programming in your browser</small><div class="header-actions"><a class="header-source-link" href="#source-and-licences" data-source-link>Source and licences</a></div></header>
 <p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/c-foundry/">Open C Foundry</a></p>
-<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a></nav>
+<nav class="pilot-nav" aria-label="Course pages"><a href="../../../">Contents</a><a href="../../first-program/" aria-current="true">1. Your first C program</a><a href="../../values/" >2. Values, types, and expressions</a><a href="../../decisions-loops/" >3. Decisions and loops</a></nav>
 <main class="pilot-main pilot-lesson-page">
 <p class="lesson-place" id="lesson-place"><span><a href="../">Chapter 1: Your first C program</a> ·</span> <span>Lesson 1 of 5</span></p>
 <article class="pilot-lesson" id="lesson-1" data-lesson="first-program-1">
@@ -78,7 +79,7 @@ int main(void) {
 <p>The <code>#include</code> line makes <code>printf</code> available to the program. The call to <code>printf</code> writes the text between the quotation marks, without the quotes themselves. The two characters <code>\n</code> are not printed either. The two characters together mean newline, so they end the line.</p>
 <p>The line with <code>main</code> is where every C program starts. The word <code>int</code> on that line says that <code>main</code> hands back a whole number. The word <code>void</code> says that <code>main</code> needs no values to start. Lesson 1.2 explains the other lines in <code>main</code> and what they do.</p>
 <h3>Watch for</h3>
-<p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. This page builds with GCC, short for GNU Compiler Collection, unless you choose TinyCC in Settings. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
+<p>Change only the text between the quotation marks. If a quotation mark is missing, the program no longer builds. Output then shows error messages from the compiler instead of the greeting. <a href="../lesson-4/">Lesson 1.4 shows how to read the compiler’s error messages</a>.</p>
 <p class="pilot-takeaway"><strong>Takeaway:</strong> A call to <code>printf</code> prints the text between the quotation marks, and <code>\n</code> ends a line.</p>
 </div>
 <details class="lesson-try" open>
