@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        browser: [chromium, firefox, webkit]
     env:
       COMMIT: ${{ inputs.commit }}
       TIMES: ${{ inputs.times }}
