@@ -1,0 +1,2 @@
+A copy for testing, not a course. Made by warm-try-test/copy.py from
+https://github.com/snowch-labs/c-foundry at fdb31a5fbe282f86a9236f3987850f2228c658a1.
