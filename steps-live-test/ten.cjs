@@ -41,7 +41,13 @@ const PLANNED = 'The build failed, as this lesson planned. Step 3 says why.';
       place = item.lesson;
       const [, chapter, number] = /^(.*)-(\d)$/.exec(place), start = Date.now();
       const url = `${ROOT}chapters/${chapter}/lesson-${number}/`;
-      if (!index) await page.goto(url);
+      if (!index) {
+        // A wrong answer from the host is told apart from a fault of the page.
+        const answer = await page.goto(url);
+        assert.ok(answer?.ok(), `${url} came with status ${answer?.status()} ${answer?.statusText()}`);
+        const html = await answer.text();
+        assert.ok(html.includes(`data-lesson="${place}"`), `${url} came without the lesson: ${html.slice(0, 200)}`);
+      }
       else await page.evaluate(href => { const link = Object.assign(document.createElement('a'), {href}); document.body.append(link); link.click(); link.remove(); }, url);
       await page.waitForURL(url);
       await page.locator(`[data-lesson="${place}"]`).waitFor();
