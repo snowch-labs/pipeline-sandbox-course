@@ -24,6 +24,15 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
       await page.locator(`#settings-${row} label:has(input[value="${value}"])`).tap();
       assert.equal(await page.isChecked(`#settings-${row} input[value="${value}"]`), true);
       await page.locator('[data-status-close]').tap();
+      await page.waitForTimeout(900);
+    };
+    // The lessons are in steps: the program and Build and run are in the step Run it.
+    const step = async id => {
+      const title = page.locator(`[data-step=${id}] .step-title button`);
+      if (await title.getAttribute('aria-expanded') !== 'true') await title.tap();
+      await page.waitForTimeout(900);
+      const more = page.locator(`[data-step=${id}] .step-more:has(.lesson-code):not([open]) > summary`);
+      if (await more.isVisible()) { await more.tap(); await page.waitForTimeout(200); }
     };
     const build = async name => {
       const start = Date.now();
@@ -52,6 +61,7 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
     // The first start: true progress, the warnings in plain sight, the sources in a closed line.
     await page.goto(ROOT + 'chapters/first-program/lesson-1/');
     await idle();
+    await step('run');
     const start = Date.now();
     await page.locator('[data-build]').tap();
     await page.locator('#code-runner-intro-dialog[open]').waitFor();
@@ -102,6 +112,7 @@ const WARNINGS = 'Use trusted code only. Keep secrets out of the guest.';
     // first start must not take the Linux of the second build.
     await page.goto(ROOT + 'chapters/first-program/lesson-1/');
     await idle();
+    await step('run');
     await page.locator('[data-build]').tap();
     await page.waitForFunction(() => /Starting Linux|Linux is starting/i.test(document.querySelector('[data-status]').textContent), null, {timeout: 60_000});
     await page.evaluate(() => window.cFoundryCodeRunner.release());

@@ -4,7 +4,7 @@
 // down, and the saved Linux is replaced by files that would break it.
 const assert = require('node:assert/strict');
 const {launch, ROOT, RUNTIME, engine} = require('./open.cjs');
-const LESSON = ROOT + 'chapters/first-program/lesson-1/', CACHE = 'runtime ' + RUNTIME;
+const LESSON = ROOT + 'chapters/first-program/lesson-2/', CACHE = 'runtime ' + RUNTIME;
 
 (async () => {
   const browser = await launch();
@@ -34,8 +34,8 @@ const LESSON = ROOT + 'chapters/first-program/lesson-1/', CACHE = 'runtime ' + R
     const planted = await course.evaluate(async ([base, name]) => {
       await navigator.serviceWorker.ready;
       const work = {
-        'c-foundry:pilot:first-program-1': '{"form":2,"mode":"fix","code":"mine","fix":"mine too","choice":"A","marked":true,"opened":true,"done":true}',
-        'c-foundry:pilot:first-program-2': '{"done":true}', 'c-foundry:compiler': 'tinycc', 'c-foundry:edits-said': '1',
+        'c-foundry:pilot:first-program-2': '{"form":2,"mode":"fix","code":"mine","fix":"mine too","choice":"Yes","marked":true,"opened":true,"done":true}',
+        'c-foundry:pilot:first-program-1': '{"done":true}', 'c-foundry:compiler': 'tinycc', 'c-foundry:edits-said': '1',
         'c-foundry:code-runner-intro:2': '1', '/c-foundry/:header-theme': 'dark',
       };
       for (const key in work) localStorage.setItem(key, work[key]);
@@ -79,16 +79,20 @@ const LESSON = ROOT + 'chapters/first-program/lesson-1/', CACHE = 'runtime ' + R
     };
     await page.goto(LESSON);
     await idle();
-    assert.equal(await page.textContent('#lesson-1 [data-status]'), 'Not built yet.', 'the work of the course is not shown here');
+    assert.equal(await page.locator('[data-step=read] .step-title button').getAttribute('aria-expanded'), 'true', 'the work of the course is not shown here');
     assert.equal(await page.isChecked('#settings-compiler input[value=gcc]'), true, 'nor its compiler');
-    await page.check('input[value=C]');
+    await page.check('input[value=No]');
+    await page.locator('[data-next=run]').click();
+    await page.waitForTimeout(900);
     await build();
-    assert.equal((await page.textContent('[data-output]')).trimEnd(), 'Hello, C!', await page.textContent('[data-status]'));
+    assert.equal((await page.textContent('[data-output]')).trimEnd(), 'First\nSecond', await page.textContent('[data-status]'));
     await settings('#settings-compiler input[value=tinycc]');
     await build();
-    assert.match(await page.textContent('[data-status]'), /^Built with TinyCC/);
-    await page.locator('[data-fix-load]').click();
-    await page.fill('[data-code]', (await page.inputValue('[data-code]')).replace('Hello,\\nC!', 'Hello, C!'));
+    await page.locator('[data-next=why]').click();
+    await page.waitForTimeout(900);
+    await page.locator('[data-next=fix]').click();
+    await page.waitForTimeout(900);
+    await page.fill('[data-code]', (await page.inputValue('[data-code]')).replace('    return 0;\n', ''));
     await build();
     assert.match(await page.textContent('[data-fix-feedback]'), /^Fixed\./);
     await settings('#settings-theme input[value=light]');
