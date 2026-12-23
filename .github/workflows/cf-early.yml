@@ -10,6 +10,12 @@ on:
       times:
         description: Only measure, this many rounds (0 runs the checks)
         default: '0'
+      slow:
+        description: Also try a computer this many times slower, as 4,6 (Chrome only)
+        default: ''
+      extra:
+        description: Another test file of the course to run, or empty
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -23,6 +29,8 @@ jobs:
     env:
       COMMIT: ${{ inputs.commit }}
       TIMES: ${{ inputs.times }}
+      SLOW: ${{ matrix.browser == 'chromium' && inputs.slow || '' }}
+      EXTRA: ${{ matrix.browser == 'chromium' && inputs.extra || '' }}
       BROWSER: ${{ matrix.browser }}
       ARCHIVE: https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-v0.2.0-rc.3-offline.tar
       SHA256: 307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3
@@ -38,7 +46,8 @@ jobs:
           set -euo pipefail
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
           git init -q course && cd course
-          git fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$COMMIT" && git checkout -q FETCH_HEAD
+          { git fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$COMMIT" ||
+            git fetch -q --depth 1 https://github.com/snowch-labs/pipeline-sandbox-course.git "$COMMIT"; } && git checkout -q FETCH_HEAD
           mkdir -p .work/runtime && git init -q .work/shared
           git -C .work/shared fetch -q --depth 1 https://github.com/snowch-labs/course-and-lab-shared.git 72e949299177d11a487361849eed2b695e6c7c79
           git -C .work/shared checkout -q FETCH_HEAD
@@ -55,3 +64,9 @@ jobs:
           [ "$TIMES" != 0 ] || unset TIMES
           cd course
           node tests/early-browser.cjs "$PWD/.work/runtime/runtime-linux-v0.2.0-rc.3"
+          if [ -n "$EXTRA" ]; then
+            [[ "$EXTRA" =~ ^[a-z-]+$ ]]
+            node tests/serve-runtime.cjs "$PWD/.work/runtime/runtime-linux-v0.2.0-rc.3" .work/web/c-foundry &
+            sleep 3
+            PART=shared node "tests/$EXTRA.cjs"
+          fi
