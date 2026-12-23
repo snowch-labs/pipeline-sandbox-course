@@ -148,10 +148,15 @@ jobs:
           git init -q "$RUNNER_TEMP/course"
           git -C "$RUNNER_TEMP/course" fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$commit"
           git -C "$RUNNER_TEMP/course" checkout -q FETCH_HEAD
+          # The release that this commit of the course pins, with the digest that its own workflow names.
+          tag=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["runtimes"][0]["tag"])' "$RUNNER_TEMP/course/runtime.json")
+          sha=$(sed -n 's/^ *SHA256: \([0-9a-f]\{64\}\)$/\1/p' "$RUNNER_TEMP/course/.github/workflows/verify.yml")
+          [[ "$tag" =~ ^runtime-linux-v[0-9a-z.-]+$ && "$sha" =~ ^[0-9a-f]{64}$ ]]
           mkdir "$RUNNER_TEMP/runtime" && cd "$RUNNER_TEMP/runtime"
-          curl -fsSL --retry 3 -o offline.tar https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.2/runtime-linux-v0.2.0-rc.2-offline.tar
-          echo "907988ee22e72b85f597dde73ba39aed1ca4e84a6a8f08c24bb2718ba8dda84d  offline.tar" | sha256sum --strict -c -
-          tar -xf offline.tar --wildcards 'runtime-linux-v0.2.0-rc.2/SHA256SUMS' 'runtime-linux-v0.2.0-rc.2/runtime-linux/*'
+          curl -fsSL --retry 3 -o offline.tar "https://github.com/snowch-labs/runtime-linux/releases/download/$tag/$tag-offline.tar"
+          echo "$sha  offline.tar" | sha256sum --strict -c -
+          tar -xf offline.tar --wildcards "$tag/SHA256SUMS" "$tag/runtime-linux/*"
+          echo "RUNTIME_ROOT=$RUNNER_TEMP/runtime/$tag" >> "$GITHUB_ENV"
           rm offline.tar
       - name: A page that does not load, with the course's own test
         env:
@@ -176,6 +181,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Build, save, start offline and remove, with the course's own test
+        if: ${{ !cancelled() }}
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
@@ -183,4 +189,4 @@ jobs:
           npm ci --prefix offline --ignore-scripts --no-audit --no-fund
           export NODE_PATH="$PWD/offline/node_modules"
           (cd offline && npx playwright install --with-deps "$BROWSER")
-          node "$RUNNER_TEMP/course/tests/runtime-browser.cjs" "$RUNNER_TEMP/runtime/runtime-linux-v0.2.0-rc.2"
+          node "$RUNNER_TEMP/course/tests/runtime-browser.cjs" "$RUNTIME_ROOT"
