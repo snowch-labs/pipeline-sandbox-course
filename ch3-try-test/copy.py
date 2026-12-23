@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = '233cd6d9622e49fa8f53d8b1c07671cf09e46b01'  # c-foundry pull request 31
+COMMIT = '0b2a27cb9be7781be826f84590d18b62ad910cbf'  # c-foundry pull request 31
 NAME = 'ch3-try-copy'
 VERSION = 'v0.2.0-rc.3'
 HERE = Path(__file__).resolve().parent

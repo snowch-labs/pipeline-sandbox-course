@@ -1,2 +1,2 @@
 A copy for testing, not a course. Made by ch3-try-test/copy.py from
-https://github.com/snowch-labs/c-foundry at 233cd6d9622e49fa8f53d8b1c07671cf09e46b01.
+https://github.com/snowch-labs/c-foundry at 0b2a27cb9be7781be826f84590d18b62ad910cbf.
