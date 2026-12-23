@@ -1,0 +1,59 @@
+name: C Foundry's early start of Linux
+# Runs one test file of a C Foundry commit on real Linux, for issue 54 of that
+# repository. Run by hand. It deploys nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: A commit of snowch-labs/c-foundry
+        required: true
+      times:
+        description: Only measure, this many rounds (0 runs the checks)
+        default: '0'
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    env:
+      COMMIT: ${{ inputs.commit }}
+      TIMES: ${{ inputs.times }}
+      BROWSER: ${{ matrix.browser }}
+      ARCHIVE: https://github.com/snowch-labs/runtime-linux/releases/download/runtime-linux-v0.2.0-rc.3/runtime-linux-v0.2.0-rc.3-offline.tar
+      SHA256: 307870b9c1890aa1fd05ab2aec5427c0eeed1c390766377578b742b1c29ccdd3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - name: Get the course and the runtime
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          git init -q course && cd course
+          git fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$COMMIT" && git checkout -q FETCH_HEAD
+          mkdir -p .work/runtime && git init -q .work/shared
+          git -C .work/shared fetch -q --depth 1 https://github.com/snowch-labs/course-and-lab-shared.git 72e949299177d11a487361849eed2b695e6c7c79
+          git -C .work/shared checkout -q FETCH_HEAD
+          python3 -B build.py
+          curl -fsSL --retry 3 -o a.tar "$ARCHIVE" && echo "$SHA256  a.tar" | sha256sum --strict -c -
+          tar -xf a.tar -C .work/runtime --wildcards 'runtime-linux-v0.2.0-rc.3/SHA256SUMS' 'runtime-linux-v0.2.0-rc.3/runtime-linux/*' && rm a.tar
+      - name: Try it
+        run: |
+          set -euo pipefail
+          npm ci --prefix offline --ignore-scripts --no-audit --no-fund
+          export NODE_PATH="$PWD/offline/node_modules"
+          if [ "$BROWSER" = chromium ]; then export CHROMIUM="$(command -v google-chrome)"
+          else (cd offline && npx playwright install --with-deps "$BROWSER"); fi
+          [ "$TIMES" != 0 ] || unset TIMES
+          cd course
+          node tests/serve-runtime.cjs "$PWD/.work/runtime/runtime-linux-v0.2.0-rc.3" .work/web/c-foundry &
+          for n in {1..60}; do curl -fsS http://127.0.0.1:8156/c-foundry/ >/dev/null 2>&1 && break; sleep 1; done
+          node tests/early-browser.cjs
