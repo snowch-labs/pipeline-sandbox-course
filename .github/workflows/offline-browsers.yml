@@ -1,0 +1,46 @@
+name: Offline copy in three browsers
+on:
+  push:
+    branches: [offline-browsers]
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/course-and-lab-shared
+          ref: df03c9c19ece07b2e3ebfc2041106d56e7428355
+          persist-credentials: false
+      - run: |
+          npm install --prefix platform/shell --no-save --no-audit --no-fund playwright@1.56.1
+          npx --prefix platform/shell playwright install --with-deps ${{ matrix.browser }}
+      - run: BROWSERS=${{ matrix.browser }} node --test platform/shell/tests/course-copy.test.mjs
+  course:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: snowch-labs/c-foundry
+          ref: offline/whole-course
+          persist-credentials: false
+      - run: |
+          npm install --prefix /tmp/pw --no-audit --no-fund playwright@1.56.1
+          npx --prefix /tmp/pw playwright install --with-deps ${{ matrix.browser }}
+      - run: |
+          set -euo pipefail
+          url=$(sed -n "s/.*url: '\(https:[^']*offline.tar\)'.*/\1/p" site/app.mjs)
+          mkdir -p .work/runtime
+          curl -fsSL --retry 3 "$url" | tar -x -C .work/runtime --wildcards 'runtime-linux-v0.2.0-rc.3/SHA256SUMS' 'runtime-linux-v0.2.0-rc.3/runtime-linux/*'
+      - run: NODE_PATH=/tmp/pw/node_modules BROWSER=${{ matrix.browser }} node tests/offline-browser.cjs .work/runtime/runtime-linux-v0.2.0-rc.3
