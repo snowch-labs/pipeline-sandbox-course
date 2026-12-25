@@ -1,0 +1,99 @@
+name: Trial of a project at the end of a part
+# A copy of C Foundry from an open branch, for the owner's trial. Not a course. project-try-test/copy.py makes the files in
+# project-try/ and names the commit. Run by hand. It serves everything that the other
+# copies' workflows serve too (typed-input-test/stage.sh).
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the pages first
+        type: boolean
+        default: true
+permissions: {}
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: The copy is what the script makes from the named commit
+        run: |
+          set -eu
+          commit=$(sed -n "s/^COMMIT = '\([0-9a-f]\{40\}\)'.*/\1/p" project-try-test/copy.py)
+          git init -q "$RUNNER_TEMP/course"
+          git -C "$RUNNER_TEMP/course" fetch -q --depth 1 https://github.com/snowch-labs/c-foundry.git "$commit"
+          python3 -B project-try-test/copy.py "$RUNNER_TEMP/course"
+          test -z "$(git status --porcelain)" || { git status --porcelain; exit 1; }
+      - run: |
+          set -eu
+          bash typed-input-test/stage.sh _site
+          (cd _site && find . -type f | sort | xargs sha256sum)
+      - if: inputs.deploy
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+          retention-days: 7
+  deploy:
+    if: inputs.deploy
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: offline-course-pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}project-try/
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  # The live copy and the published runtime, in each browser engine.
+  live:
+    needs: [stage, deploy]
+    if: ${{ !cancelled() && needs.stage.result == 'success' && (needs.deploy.result == 'success' || !inputs.deploy) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Wait until Pages serves these files
+        run: |
+          set -eu
+          u=https://snowch-labs.github.io/pipeline-sandbox-course
+          for i in $(seq 1 60); do
+            bad=0
+            while read -r f; do
+              curl -fsS "$u/$f?t=$RANDOM$i" 2>/dev/null | cmp -s - "$f" || { bad=1; break; }
+            done < <(find project-try -type f | sort)
+            if [ "$bad" = 0 ]; then echo "All files match."; exit 0; fi
+            echo "waiting for $f"; sleep 10
+          done
+          exit 1
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: '24'
+      - name: Try the copy
+        env:
+          BROWSER: ${{ matrix.browser }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          npm ci --prefix offline --ignore-scripts --no-audit --no-fund || exit 1
+          export NODE_PATH="$PWD/offline/node_modules"
+          if [ "$BROWSER" = chromium ]; then export CHROMIUM="$(command -v google-chrome)"
+          else (cd offline && npx playwright install --with-deps "$BROWSER") || exit 1; fi
+          node project-try-test/live.cjs

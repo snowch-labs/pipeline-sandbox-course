@@ -1,0 +1,373 @@
+/* The Settings control is on every page, with the pending badge outside its
+   dialog. The ids keep the older App status names, which courses use. */
+#app-status-open { display:flex; flex-direction:column; align-items:start; line-height:1.4; text-align:left; max-width:230px; }
+#app-status-summary { font-size:.78em; color:var(--muted); overflow-wrap:anywhere; }
+/* Open from the top, not centred: the panel grows when its Linux part has
+   loaded, and nothing that can be tapped may move then. The gutter keeps the
+   width when a scrollbar appears. */
+#app-status-dialog { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:20px 24px; box-sizing:border-box; margin-block:12px auto; scrollbar-gutter:stable; width:min(600px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 24px); overflow:auto; }
+#app-status-dialog::backdrop { background:#0009; }
+/* A line above each part, and no box: a course's own section style may draw one. */
+#app-status-dialog section { border:0; border-top:1px solid var(--line); border-radius:0; box-shadow:none; background:none; padding:12px 0 0; margin:12px 0 0; }
+#app-status-dialog h3 { font-size:18px; line-height:1.3; margin:0 0 6px; }
+#app-status-dialog p { font-size:14px; line-height:1.4; margin:0 0 8px; overflow-wrap:anywhere; }
+#app-status-dialog p:empty { margin:0; }
+/* Until the learner asks for this part and its choices are known, only these show. */
+#app-status-dialog :is([data-unasked],[data-settling])>:not(.runtime-heading,.runtime-state,#runtime-warning,.runtime-look,#runtime-sources-line,.runtime-storage-note,#work-file,#runtime-announcement),
+[data-unasked] :is(#runtime-size,#runtime-sets-left,#runtime-remove-shared),#runtime-status:not([data-unasked],[data-settling])>.runtime-look { display:none; }
+/* Between the two, the button and the source line keep their places, and cannot be tapped. */
+#app-status-dialog [data-settling]:not([data-unasked])>:is(.runtime-look,#runtime-sources-line) { visibility:hidden; }
+.runtime-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; }
+#app-status-dialog .runtime-storage-note { color:var(--muted); font-size:13px; }
+#app-status-dialog .runtime-heading h3 { margin-bottom:4px; }
+#app-status-dialog .runtime-keep { line-height:1.3; }
+#runtime-keep { flex:none; width:18px; height:18px; margin:0; }
+#app-status-dialog #runtime-keep-rows p:first-child { margin:0; }
+/* The source items: one closed line right under Save, as in the introduction. */
+.source-line { font-size:.9rem; }
+.source-line>summary { display:list-item; min-height:44px; padding:11px 4px; box-sizing:border-box; cursor:pointer; font-weight:600; }
+.source-line ul { margin:0; padding-left:1.2rem; }
+.source-line li { margin:0 0 6px; }
+.source-line a { display:inline-flex; align-items:center; min-height:44px; color:inherit; overflow-wrap:anywhere; }
+#runtime-sources li,#runtime-sources code { overflow-wrap:anywhere; }
+#runtime-status .status-actions:not(:has(>:not([hidden]))) { display:none; }
+#runtime-status .status-actions { row-gap:8px; }
+.runtime-state { display:flex; align-items:flex-start; gap:8px; }
+.runtime-state>p { flex:1 1 0; min-width:0; }
+#runtime-saved-icon:not([hidden])+p { margin-bottom:0; }
+#runtime-saved-icon { flex:none; line-height:0; }
+#runtime-saved-icon svg { fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+#runtime-progress-bar { width:100%; margin:0 0 10px; accent-color:var(--accent); }
+#runtime-progress-bar:not([hidden]) { display:block; }
+.runtime-keep { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+#app-status-dialog h4 { font-size:16px; line-height:1.3; margin:8px 0 4px; }
+.runtime-other-links a { display:flex; align-items:center; min-height:44px; color:inherit; }
+/* The add-ons: one closed line, with what is saved or being saved under it. */
+#runtime-sets-state { display:block; padding-left:1rem; font-weight:400; color:var(--muted); }
+#runtime-sets-state:empty { display:none; }
+#runtime-set-list,#runtime-other-list { margin:0; padding-left:1.2rem; font-size:14px; line-height:1.4; }
+#runtime-set-list li,#runtime-other-list li { overflow-wrap:anywhere; margin-bottom:8px; }
+/* Start the course again, and what it did, where the learner lands. */
+#course-reset-note:empty,#course-reset .status-actions[hidden] { display:none; }
+/* It belongs to the words above it, so no line stands between them. */
+#app-status-dialog #work-file { margin:0; padding:0; border:0; }
+/* The buttons to check or remove saved files stand clear of it. */
+#work-file+.status-actions:has(>button:not([hidden])) { margin-top:8px; }
+/* The focus frame of the line above does not touch it. */
+#runtime-name { padding-top:6px; }
+#work-file-note:empty,#work-file-actions[hidden],#work-file-confirmation[hidden] { display:none; }
+.work-file-notice { border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:12px 14px; outline:0; }
+.course-reset-notice { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:12px 16px; margin:12px 0; }
+.course-reset-notice p { margin:0; outline:0; }
+.course-reset-notice button { min-height:44px; font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
+/* The offer after the first build: a notice in the lesson, never a dialog. */
+.runtime-offer { border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:12px 16px; margin:12px 0; }
+.runtime-offer p { margin:0 0 8px; overflow-wrap:anywhere; }
+.runtime-offer p:empty { margin:0; }
+.runtime-offer-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.runtime-offer-actions button { min-height:44px; }
+.runtime-offer-actions a { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; }
+#app-status-dialog .build-info { display:inline; }
+.status-heading,.status-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.status-heading h2 { margin:0; }
+.status-actions { justify-content:start; }
+#download-progress { margin-top:20px; }
+#asset-progress { display:block; width:100%; accent-color:var(--accent); }
+#app-status-error { margin-top:16px; }
+#app-status-error:empty,#version-detail:empty,#download-behaviour:empty { display:none; }
+#version-status,#offline-status { font-weight:600; font-size:18px; }
+#app-status-details { border-top:1px solid var(--line); margin-top:8px; padding-top:4px; }
+#app-status-details summary { display:list-item; min-height:44px; padding:11px 4px; box-sizing:border-box; cursor:pointer; font-size:14px; }
+#restart-note { margin-top:16px; }
+/* A verified complete course has a quiet visual confirmation beside its text. */
+.course-state { display:flex; align-items:flex-start; gap:10px; }
+#course-ready-icon { width:20px; height:20px; margin-top:2px; flex:none; fill:none; stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+@media (forced-colors:active) { #course-ready-icon,#runtime-saved-icon svg { stroke:CanvasText; } }
+
+#app-status-open { border:0; background:transparent; color:var(--ink); font:inherit; font-size:.875rem; min-height:44px; padding:8px 10px; }
+#app-status-dialog button { min-height:44px; font:inherit; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); cursor:pointer; }
+#app-status-dialog button.primary { background:var(--accent); color:var(--on-accent); font-weight:650; }
+#app-status-dialog :is(button:disabled,[aria-disabled="true"]) { opacity:.6; cursor:default; }
+
+/* Copyright © 2026 Christopher Snow. Shared course header icon controls. */
+header :is(button, a):is(.lab-header-control, .lab-header-runner) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: none !important;
+  padding: 8px 12px !important;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: max(14px, 1em) !important;
+  line-height: 1.4 !important;
+  position: relative;
+  box-sizing: border-box;
+  gap: 8px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  vertical-align: middle;
+}
+header :is(button, a):is(.lab-header-control, .lab-header-runner):hover {
+  background: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+header :is(button, a):is(.lab-header-control, .lab-header-runner):active {
+  background: color-mix(in srgb, currentColor 16%, transparent) !important;
+}
+header :is(button, a):is(.lab-header-control, .lab-header-runner):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+header :is(button, a):is(.lab-header-control, .lab-header-runner):disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+/* The Source and licences link looks like the controls beside it and stays a link. */
+header a.lab-header-link {
+  text-decoration: none !important;
+}
+header button.lab-header-control > :not(.lab-header-visual):not(.lab-header-label) {
+  display: none !important;
+}
+.lab-header-label {
+  display: inline !important;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* The header is one row from 320 px. Everything is sized to fit one row, and
+   wrapping stays on so that enlarged text moves down instead of off the page. */
+header:has(.lab-header-control),
+header:has(.lab-header-control) > div {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  row-gap: 4px;
+}
+header [data-header-brand] > :not(.lab-header-name) { flex: none; }
+header [data-header-brand] > .lab-header-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1120px) {
+  /* Beside the subtitle the name has a limit, and a long one takes two lines. */
+  header:has(.lab-header-control) > [data-header-brand] { max-width: 14em; line-height: 1.2; }
+}
+/* The subtitle gives way before anything else does. */
+header:has(.lab-header-control) > [data-subtitle] {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1119.98px) {
+  header:has(.lab-header-control) [data-subtitle] { display: none; }
+  /* The course name takes the room the controls leave. A long one goes on to a
+     second line and is then cut short on screen. It never makes a second row,
+     and the whole name stays in the page for a screen reader. */
+  header:has(.lab-header-control) > [data-header-brand] {
+    flex: 1 1 0;
+    min-width: 5em;
+    min-height: 48px;
+    line-height: 1.2;
+  }
+}
+@media (max-width: 1279.98px) {
+  header :is(button, a):is(.lab-header-control, .lab-header-runner) { padding-inline: 8px !important; }
+}
+@media (min-width: 900px) and (max-width: 1119.98px) {
+  /* Labels and a course name share this row, so the spaces are small. */
+  header:has(.lab-header-control),
+  header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) { column-gap: 2px; }
+  header :is(button, a):is(.lab-header-control, .lab-header-runner) { padding-inline: 5px !important; gap: 5px !important; }
+}
+@media (max-width: 899.98px) {
+  /* Icons only. The label leaves the screen and stays in the page. */
+  header button:is(.lab-header-control, .lab-header-runner) > :is(.lab-header-label, .lab-runner-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  header button:is(.lab-header-control, .lab-header-runner) {
+    min-width: 44px !important;
+    padding-inline: 10px !important;
+    gap: 0 !important;
+  }
+  header:has(.lab-header-control),
+  header:has(.lab-header-control) :is(nav, .top-actions, .global-nav, .header-actions) {
+    column-gap: 0;
+  }
+}
+@media (max-width: 639.98px) {
+  #app-status-dialog { padding: 10px 16px; }
+  #app-status-dialog section { margin-top: 8px; padding-top: 8px; }
+  #app-status-dialog :is(p, h3):not(:empty) { margin-bottom: 6px; }
+  /* 8 px from each side of the screen, whatever margins the course gives. */
+  header:has(.lab-header-control) {
+    box-sizing: border-box;
+    width: calc(100vw - 16px);
+    max-width: none;
+    margin-inline: calc(50% - 50vw + 8px);
+    padding-inline: 0;
+  }
+  /* The source link keeps its words, on two lines. */
+  header a.lab-header-link {
+    width: min-content !important;
+    font-size: max(14px, 0.8rem) !important;
+    line-height: 1.2 !important;
+    padding-block: 6px !important;
+    padding-inline: 4px !important;
+    gap: 4px !important;
+  }
+  header a.lab-header-link > .lab-header-label {
+    display: block !important;
+    width: 5.6em;
+    white-space: normal;
+  }
+}
+@media (max-width: 479.98px) {
+  header:has(.lab-header-control) > [data-header-brand="mark"] { min-width: 44px; }
+  /* header-controls.mjs measures whether the name fits on two lines. */
+  header [data-header-brand="mark"] > .lab-header-name { font-size: min(1em, 1rem); }
+  header [data-header-brand="mark"][data-name-fits] > .lab-header-name { overflow-wrap: normal; }
+  header:has([data-name-fits="tight"]) a.lab-header-link > .lab-header-visual { display: none; }
+  header [data-header-brand="mark"]:not([data-name-fits]) > .lab-header-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 359.98px) {
+  header a.lab-header-link {
+    padding-inline: 1px !important;
+  }
+  header a.lab-header-link > .lab-header-label {
+    width: 5.5em;
+  }
+  header a.lab-header-link > .lab-header-visual {
+    display: none;
+  }
+}
+.lab-header-visual {
+  display: inline-flex;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  pointer-events: none;
+}
+.lab-header-visual > svg {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+.lab-header-badge {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  right: -5px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: #52616b;
+  color: #fff;
+}
+.lab-header-badge > svg {
+  display: block;
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+.lab-header-badge:is([data-badge="saved"],[data-badge="ready"]) { background: #176b5b; }
+.lab-header-badge:is([data-badge="busy"],[data-badge="update"]) { background: #175cd3; }
+.lab-header-badge[data-badge="unavailable"] { background: #b42318; }
+.lab-header-badge[data-badge="paused"] { background: #925500; }
+@media (prefers-reduced-motion: no-preference) {
+  .lab-header-badge[data-badge="busy"] > svg { animation: header-activity 1s linear infinite; }
+  @keyframes header-activity { to { transform: rotate(1turn); } }
+}
+/* A course's own theme control, once Settings has the choice. */
+header [data-header-replaced] { display: none !important; }
+.settings-choice { min-width: 0; margin: 12px 0; padding: 0; border: 0; }
+.settings-choice legend { padding: 0; margin-bottom: 6px; font-size: 18px; line-height: 1.3; font-weight: 700; }
+.settings-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-choices label {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.settings-choices label:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.settings-choices input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.settings-choice:disabled { opacity: .6; }
+/* Choices with a description: side by side where both have room for it. */
+.settings-choices[data-described] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.settings-choices[data-described] label { display: grid; grid-template-columns: auto 1fr; align-content: center; row-gap: 2px; }
+.settings-choices small { grid-column: 2; font-size: 13px; color: var(--muted); }
+#app-status-dialog .settings-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+#app-status-dialog .settings-note:empty { margin: 0; }
+@media (max-width: 639.98px) {
+  .settings-choice { margin: 8px 0; }
+  #app-status-details { margin-top: 4px; padding-top: 2px; }
+}
+/* One primary action: the course's own copy first, then the runtime. */
+#app-status-dialog:has(:is(#download-update, #restart-update, #retry-update).primary:not([hidden])) #runtime-save.primary {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: inherit;
+}
+@media (forced-colors: active) {
+  .lab-header-badge {
+    background: Canvas;
+    color: ButtonText;
+  }
+}
+
+/* The status announcement is available to AT, not a second visible row. */
+header button.lab-header-runner > .lab-runner-label {
+  font: inherit;
+  white-space: nowrap;
+}
+.runner-status-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
