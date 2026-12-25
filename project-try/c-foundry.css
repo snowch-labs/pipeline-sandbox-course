@@ -106,6 +106,7 @@ html:not(.has-manuals) .look-up{visibility:hidden}
 .project-steps .lesson-form>.lesson-card{border:0;padding:0;background:none}
 .project-steps .lesson-run{margin-top:1rem}
 .project-text>:first-child{margin-top:.2rem}
+.project-steps .code-block{font-size:.78rem}
 
 /* THE COPY ONLY: the line that says so. */
 .copy-note{margin:.6rem;padding:.4rem .7rem;border:1px dashed var(--line);border-radius:.5rem;font-size:.85rem}

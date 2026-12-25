@@ -16,6 +16,7 @@ const WAIT = {timeout: 300_000};
     await page.click('[data-project]');
     await page.waitForSelector('.step-title button');
     assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex');
+    assert.equal(await page.locator('.step-more summary', {hasText: 'Show an outline'}).count(), 5);
     const run = async lines => {
       await page.click('[data-build]');
       for (const line of lines) {
