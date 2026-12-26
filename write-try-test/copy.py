@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = 'b047d2e33002fa4e9dee533a457289a3ffa2ce88'
+COMMIT = 'c88d9a07cdffecfa512e91b55e5db5b8c89fb5b7'
 NAME = 'write-try'
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / NAME
