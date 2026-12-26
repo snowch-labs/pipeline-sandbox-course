@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: 4.2 Store a number in memory · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 4: Lists of numbers</a> <span>Lesson 2 of 5</span></p>
+<article data-lesson="lists/store">
+<h1 aria-describedby="place">4.2 Store a number in memory</h1>
+<div class="intro">
+<p>An <code>ld</code> copies a number from memory to a register. For the way back there is <code>sd</code> and it copies a number from a register to memory. The name <code>sd</code> is short for store doubleword.</p>
+<p>This program counts visitors. The number of visitors so far is in memory, and one more visitor comes in. Line 9 loads the number, line 10 adds 1, and line 11 stores the sum.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<section class="lesson-card lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="16">
+.data
+visitors:
+    .dword 99
+
+.text
+.globl _start
+_start:
+    la t0, visitors
+    ld t1, 0(t0)
+    addi t1, t1, 1
+    sd t1, 0(t0)
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+<div class="lesson-predict">
+<div id="question"><p>Line 10:</p>
+<pre class="code-block" tabindex="0"><code>addi t1, t1, 1</code></pre>
+<p class="lesson-question">Line 10 has run, and line 11 has not run yet. What does memory hold at <code>visitors</code> then?</p></div>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question">
+<label class="lesson-choice"><input type="radio" name="guess" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>The number 99</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>The number 100</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing, because line 9 took the number out</span></label>
+</fieldset>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p class="needs-runtime">Choose Step four times. Watch <code>t1</code> and the number in the Memory table. Which line changes the register, and which line changes the table?</p>
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can still read what this program does.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="step-button primary" data-step-button>Step</button><button type="button" class="run-button" data-run>Run</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers has-addresses" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds memory" data-memory hidden></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-guess-feedback><strong>Memory still holds 99, as in A.</strong> Line 9 made a copy in <code>t1</code> and line 10 added 1 to that copy. Memory changes only when line 11 stores the 100.</div>
+<div class="lesson-explain" data-explain>
+<p>After line 10 the register held 100 and memory held 99. A register and a place in memory are never linked. Each <code>ld</code> and each <code>sd</code> makes one copy.</p>
+<p>Look at the order in line 11. An <code>add</code> names first the register that changes. In an <code>sd</code> no register changes. The register <code>t1</code> stands first and holds the number to store. The brackets hold the address where the number goes.</p>
+<p>The old number is gone after an <code>sd</code> has run. So a program that still needs the old number has to load it first.</p>
+<p class="takeaway"><strong>Remember:</strong> An <code>ld</code> copies from memory to a register, and an <code>sd</code> copies from a register to memory. Until the <code>sd</code> runs, memory keeps the old number.</p>
+</div>
+<details class="lesson-try needs-runtime" open>
+<summary>Try a change (optional)</summary>
+<p>Take line 11 out of the program and run what is left. What do <code>t1</code> and memory hold at the end? Decide first.</p>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" data-fix-section aria-label="Fix a program">
+<div data-fix-goal>
+<p>A game keeps the best score in memory, and the name <code>best</code> marks its place. Now a player has 45 points, so the 45 in <code>t2</code> should take the place of the 30. But the program breaks off.</p>
+</div>
+<p class="step-how needs-runtime">Change <code>program.s</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div data-fix-source><pre class="code-block" tabindex="0"><code>.data
+best:
+    .dword 30
+
+.text
+.globl _start
+_start:
+    la t1, best
+    li t2, 45
+    sd t1, 0(t2)
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-done hidden><p><strong>Lesson 4.2 done.</strong></p><a class="button primary" href="../next-number/">Next: 4.3 Reach the next number</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"lists/store","whole":true,"memory":true,"fix":{"goal":["A game keeps the best score in memory, and the name `best` marks its place. Now a player has 45 points, so the 45 in `t2` should take the place of the 30. But the program breaks off."],"program":".data\nbest:\n    .dword 30\n\n.text\n.globl _start\n_start:\n    la t1, best\n    li t2, 45\n    sd t1, 0(t2)\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","registers":["t1","t2"],"expect":{"memory":{"best":[45]}},"again":[{"name":"score","register":"t2","from":45,"to":72,"expect":{"memory":{"best":[72]}}},{"name":"old","set":{"best":[12]},"expect":{"memory":{"best":[45]}}},{"name":"moved","address":262144,"expect":{"memory":{"best":[45]}}}],"hints":[{"phase":"crash","source":"\\bsd\\s+t1\\s*,\\s*-?\\w*\\(t2\\)","text":"The store used the 45 as an address, and the program has no memory there. In an `sd` the brackets hold the address. Which register holds the address of the 30?"},{"phase":"crash","source":"\\bld\\b.*\\(t2\\)","text":"The program used the 45 as an address, and the program has no memory there. Which register holds the address of the 30?"},{"phase":"crash","text":"An instruction used a number as an address, and the program has no memory there. Look at the register in brackets. What does that register hold when the line runs?"},{"phase":"memory","source":"^(?![^]*\\bbest\\s*:)","text":"The name `best` is gone, so the page cannot find the score. Put the name back in front of the number."},{"phase":"memory","source":"\\bsd\\s+t1\\s*,\\s*0?\\(t1\\)","text":"Now memory holds the address and not the score. The register before the comma holds the number to store. Which register holds the 45?"},{"phase":"memory","source":"^(?![^]*\\bsd\\b)[^]*\\bld\\b","holds":{"best":[30]},"text":"The program does not break off now, but memory still holds 30. An `ld` copies from memory to a register. Which instruction copies the other way?"},{"phase":"memory","source":"\\bsd\\b.*,\\s*-?[1-9]\\w*\\(","text":"The 45 went to another place, because the number before the brackets is a distance. How far is it from the address in `t1` to the place `best` itself?"},{"phase":"memory","source":"^(?![^]*\\bsd\\b)","holds":{"best":[30]},"text":"The program does not break off now, but memory still holds 30. Something has to store the 45 there."},{"phase":"memory","holds":{"best":[30]},"text":"Memory still holds 30 when the program ends. Step through the program and watch the Memory table. Does any line change the number there?"},{"phase":"again","source":"\\bla\\s+t2\\b","fails":["score"],"text":"Memory holds 45 now. But the goal says that the score is in `t2` and your program puts an address there. Leave the lines above the store as they were, and change the store."},{"phase":"again","source":"\\bsd\\b","fails":["score"],"text":"The page put another score in `t2` and memory did not follow. Store the number that `t2` holds."},{"phase":"again","fails":["moved"],"text":"Nearly. The page moved the program to another part of memory, and then the address was wrong. Let `la` find the address, and do not type the address yourself."},{"phase":"again","text":"The 45 is in memory from the start now, so the program does not store a score. Put the 30 back at `best` first, and let the program store the number from `t2` there."}],"general":"An `sd` names two registers. The first holds the number to store, and the one in brackets holds the address. Which register holds which of the two here?","solution":{"change":[["sd t1, 0(t2)","sd t2, 0(t1)"]],"why":"The register with the number to store stands first, and the register with the address stands in the brackets."},"pass":"The new score is in memory. The page also stored another score, and the right number was at `best` again."},"registers":["t0","t1"],"action":"step","question":{"line":10,"until":11,"none":{"head":"Memory still holds 99, as in A.","text":"Line 9 made a copy in `t1` and line 10 added 1 to that copy. Memory changes only when line 11 stores the 100."},"choices":[{"value":"A","right":true,"head":"You chose A. Your guess is right.","text":"Line 9 made a copy in `t1` and line 10 added 1 to that copy. Memory changes only when line 11 stores the 100."},{"value":"B","head":"You chose B, but memory still holds 99.","text":"Line 9 made a copy in `t1` and line 10 added 1 to that copy. Memory changes only when line 11 stores the 100."},{"value":"C","head":"You chose C, but memory still holds 99.","text":"A load only makes a copy, so the 99 stays in its place. Line 11 puts the 100 there later, and then the 99 is gone."}]}}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../load/" rel="prev">Previous: 4.1 Load a number from memory</a><a href="../next-number/" rel="next">Next: 4.3 Reach the next number</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

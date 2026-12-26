@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: Playground · RISC-V Assembly</title>
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/riscv.css?v=4d9dce8826d1">
+<script src="../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../app/playground.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place"><a href="../">Contents</a> <span class="needs-runtime" data-back hidden><a href="../"></a></span></p>
+<h1>Playground</h1>
+<p class="lead">Write your own programs here, run them, and watch the registers. Nothing you do here changes a lesson.</p>
+<div class="play" data-playground>
+<div class="play-file needs-runtime"><label for="programs">Program</label> <select id="programs" data-programs></select><button type="button" data-new>New</button></div>
+<section class="play-goal needs-runtime" data-goal tabindex="-1" aria-label="What the program should do" hidden></section>
+<div class="play-card play-code needs-runtime">
+<section class="lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="10">
+.text
+.globl _start
+_start:
+    # Your code here
+
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+</div>
+<div class="play-card play-run">
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can read the challenges.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="run-button primary" data-run>Run</button><button type="button" class="step-button" data-step-button>Step</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-problem" data-problem hidden></div>
+<p class="onward"><button type="button" class="primary" data-next hidden>Next challenge</button></p>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+<p>Exit status: <strong data-exit-value>none yet</strong></p>
+</div>
+</section>
+</div>
+<div class="play-keep needs-runtime">
+<div class="controls"><button type="button" data-rename>Rename</button><button type="button" data-download>Download</button><button type="button" data-delete>Delete</button></div>
+<form class="controls" data-name-form hidden><label for="name">Name</label><input id="name" data-name maxlength="40" autocomplete="off"><button type="submit">Keep this name</button></form>
+</div>
+</div>
+<h2>Challenges</h2>
+<p>All the challenges need only what Chapter 1 teaches, and you can start with any challenge.</p>
+<ul class="lessons">
+<li class="challenge" data-challenge="play.lines"><span class="tick" aria-hidden="true"></span><span class="challenge-what"><strong>Three lines</strong> <span class="objective">Show three lines with one message.</span></span><span class="state" data-state></span><button type="button" class="needs-runtime">Open<span class="visually-hidden"> Three lines</span></button></li>
+<li class="challenge" data-challenge="play.bill"><span class="tick" aria-hidden="true"></span><span class="challenge-what"><strong>The wrong bill</strong> <span class="objective">Find two faults by stepping.</span></span><span class="state" data-state></span><button type="button" class="needs-runtime">Open<span class="visually-hidden"> The wrong bill</span></button></li>
+<li class="challenge" data-challenge="play.swap"><span class="tick" aria-hidden="true"></span><span class="challenge-what"><strong>Change places</strong> <span class="objective">Swap the numbers in two registers.</span></span><span class="state" data-state></span><button type="button" class="needs-runtime">Open<span class="visually-hidden"> Change places</span></button></li>
+<li class="challenge" data-challenge="play.five"><span class="tick" aria-hidden="true"></span><span class="challenge-what"><strong>Five times</strong> <span class="objective">Multiply with additions only.</span></span><span class="state" data-state></span><button type="button" class="needs-runtime">Open<span class="visually-hidden"> Five times</span></button></li>
+</ul>
+<div class="no-runtime">
+<h3>Three lines</h3>
+<p>Output should show these three lines:</p>
+<pre class="code-block" tabindex="0"><code>Red
+Green
+Blue</code></pre>
+<p>You need to change only the text on line 4. Lesson 1.1 shows how a line ends.</p>
+<pre class="code-block" tabindex="0"><code># The message
+.section .rodata
+message:
+    .ascii &quot;Red Green Blue\n&quot;
+.equ length, . - message
+
+.text
+.globl _start
+_start:
+    # Show the message
+    li a0, 1
+    la a1, message
+    li a2, length
+    li a7, 64
+    ecall
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre>
+<h3>The wrong bill</h3>
+<p>A shop adds up three prices: 4, 6 and 10. The total should be 20, but this program gets another number. Two lines have a fault. Use Step to find both faults. The program should:</p>
+<ul>
+<li>leave each price in its own register</li>
+<li>put the total in <code>t2</code></li>
+</ul>
+<pre class="code-block" tabindex="0"><code>.text
+.globl _start
+_start:
+    # Three prices
+    li t0, 4
+    li t1, 6
+    li t3, 10
+
+    # The total
+    add t1, t0, t1
+    add t2, t0, t3
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre>
+<h3>Change places</h3>
+<p>This program puts 3 in <code>t0</code> and 8 in <code>t1</code> when it starts. Make the two numbers change places. At the end:</p>
+<ul>
+<li>the number from <code>t1</code> should be in <code>t0</code></li>
+<li>the number from <code>t0</code> should be in <code>t1</code></li>
+</ul>
+<p>You may use other registers on the way.</p>
+<pre class="code-block" tabindex="0"><code>.text
+.globl _start
+_start:
+    # Two numbers
+    li t0, 3
+    li t1, 8
+
+    # Your code here
+
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre>
+<h3>Five times</h3>
+<p>Multiply the number in <code>t0</code> by five, using only what you know from Chapter 1. Your program should:</p>
+<ul>
+<li>put the answer in <code>t1</code></li>
+<li>leave the number in <code>t0</code> as it is</li>
+</ul>
+<p>Three <code>add</code> lines are enough, but any number of lines is right.</p>
+<pre class="code-block" tabindex="0"><code>.text
+.globl _start
+_start:
+    # One number
+    li t0, 4
+
+    # Your code here
+
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre>
+</div>
+<h2>What the playground can do</h2>
+<p>The playground can:</p>
+<ul>
+<li>run a whole program, or one instruction at a time</li>
+<li>show each register that your program names, and what the program sends to Output</li>
+<li>keep your programs in this browser, under names that you choose</li>
+<li>save a program as a file, so that you can use it on a Linux computer</li>
+</ul>
+<p>The playground cannot do these things yet:</p>
+<ul>
+<li>show what is in memory</li>
+<li>build one program from several files</li>
+<li>let you type something into a program while it runs</li>
+</ul>
+<template id="play.lines"><h2>Three lines</h2>
+<p>Output should show these three lines:</p>
+<pre class="code-block" tabindex="0"><code>Red
+Green
+Blue</code></pre>
+<p>You need to change only the text on line 4. Lesson 1.1 shows how a line ends.</p></template>
+<template id="play.bill"><h2>The wrong bill</h2>
+<p>A shop adds up three prices: 4, 6 and 10. The total should be 20, but this program gets another number. Two lines have a fault. Use Step to find both faults. The program should:</p>
+<ul>
+<li>leave each price in its own register</li>
+<li>put the total in <code>t2</code></li>
+</ul></template>
+<template id="play.swap"><h2>Change places</h2>
+<p>This program puts 3 in <code>t0</code> and 8 in <code>t1</code> when it starts. Make the two numbers change places. At the end:</p>
+<ul>
+<li>the number from <code>t1</code> should be in <code>t0</code></li>
+<li>the number from <code>t0</code> should be in <code>t1</code></li>
+</ul>
+<p>You may use other registers on the way.</p></template>
+<template id="play.five"><h2>Five times</h2>
+<p>Multiply the number in <code>t0</code> by five, using only what you know from Chapter 1. Your program should:</p>
+<ul>
+<li>put the answer in <code>t1</code></li>
+<li>leave the number in <code>t0</code> as it is</li>
+</ul>
+<p>Three <code>add</code> lines are enough, but any number of lines is right.</p></template>
+<template id="goal-first-programs/first-program"><h2>Lesson 1.1</h2>
+<p>Output should show these two lines:</p>
+<pre class="code-block" tabindex="0"><code>Hi
+Bye</code></pre>
+<p>This program shows both words on one line. Only the text on line 4 needs a change. In that text, <code>\n</code> ends a line.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/first-program/">Lesson 1.1</a>.</p></template>
+<template id="goal-first-programs/stepping"><h2>Lesson 1.2</h2>
+<p>One line of this program reads the wrong register. The program should:</p>
+<ul>
+<li>put 10 in <code>t0</code></li>
+<li>put 20 in <code>t1</code> whatever <code>t0</code> holds</li>
+<li>add 5 to <code>t1</code> and put the answer in <code>t2</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/stepping/">Lesson 1.2</a>.</p></template>
+<template id="goal-first-programs/add"><h2>Lesson 1.3</h2>
+<p>This program names the right registers in the wrong order. It should:</p>
+<ul>
+<li>keep the 7 in <code>t1</code> and the 5 in <code>t2</code></li>
+<li>put the sum of 7 and 5 in <code>t0</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/add/">Lesson 1.3</a>.</p></template>
+<template id="goal-first-programs/running-total"><h2>Lesson 1.4</h2>
+<p>This program adds four numbers, and loses part of the total. It should:</p>
+<ul>
+<li>keep the four numbers where they are</li>
+<li>put the sum of all four in <code>t2</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/running-total/">Lesson 1.4</a>.</p></template>
+<template id="goal-first-programs/large-number"><h2>Lesson 1.5</h2>
+<p>Line 8 should add 3000 to the number in <code>t0</code> and put the answer in <code>t1</code> but the assembler stops at line 8. So nothing runs. The answer should be 3500.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/large-number/">Lesson 1.5</a>.</p></template>
+<template id="goal-first-programs/start"><h2>Lesson 1.6</h2>
+<p>This program should put 3 in <code>t0</code> and then add 4 to that number. At the end <code>t1</code> should hold 7, but the program leaves 4 in <code>t1</code> instead.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/start/">Lesson 1.6</a>.</p></template>
+<template id="goal-first-programs/end"><h2>Lesson 1.7</h2>
+<p>This program should leave 42 in <code>t2</code> and end with exit status 0. All the lines are here, but one line is in the wrong place.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../first-programs/end/">Lesson 1.7</a>.</p></template>
+<template id="goal-first-programs/task"><h2>Chapter 1 task</h2>
+<p>This time you write the instructions. Everything you need is in lessons 1.3 and 1.4.</p>
+<p>A garden has four straight sides. Two sides are 8 metres long, and two are 5 metres. How long is a fence that goes all the way round?</p>
+<ul>
+<li>The long side is in <code>t0</code> and the short side is in <code>t1</code></li>
+<li>Put the length of the whole fence in <code>t2</code></li>
+<li>Do not change <code>t0</code> or <code>t1</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../first-programs/task/">chapter 1 task</a>.</p></template>
+<template id="goal-first-programs/more-practice"><h2>Chapter 1 more practice</h2>
+<p>So far you have changed programs that were already there. This time the file is empty. Write every line, or look back at a lesson for the lines you do not remember.</p>
+<p>Write a program that adds three numbers. It should:</p>
+<ul>
+<li>put 30 in <code>t0</code> and 12 in <code>t1</code></li>
+<li>put 8 in <code>t3</code></li>
+<li>put the sum of all three in <code>t2</code></li>
+<li>end with exit status 0</li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../first-programs/more-practice/">practice page of chapter 1</a>.</p></template>
+<template id="goal-numbers/hexadecimal"><h2>Lesson 2.1</h2>
+<p>This program should add hexadecimal 20 to the number in <code>t0</code> and put the answer in <code>t2</code> but it adds another number. The answer should be 0x4f, but the program gives 0x43.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/hexadecimal/">Lesson 2.1</a>.</p></template>
+<template id="goal-numbers/negative"><h2>Lesson 2.2</h2>
+<p>This program should put the negative of <code>t0</code> in <code>t2</code> but the answer is one too low. The answer should be -9, but the program gives -10.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/negative/">Lesson 2.2</a>.</p></template>
+<template id="goal-numbers/wrap"><h2>Lesson 2.3</h2>
+<p>A counter showed the number in <code>t0</code> first, and later it showed 3. Between the two readings the counter wrapped round. The later reading is in <code>t1</code> here. This program should put in <code>t2</code> how far the counter went. The answer should be 5, but the program gives -5.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/wrap/">Lesson 2.3</a>.</p></template>
+<template id="goal-numbers/carry"><h2>Lesson 2.4</h2>
+<p>This program adds two unsigned numbers. It should put 1 in <code>t3</code> when the sum does not fit, and 0 when it does. The sum on line 7 does not fit, but the program says 0.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/carry/">Lesson 2.4</a>.</p></template>
+<template id="goal-numbers/words"><h2>Lesson 2.5</h2>
+<p>This program should subtract 1 from the lowest signed number of 32 bits, and keep to 32 bits. The answer in <code>t2</code> should be 0x7fffffff, but the program keeps more than 32 bits.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/words/">Lesson 2.5</a>.</p></template>
+<template id="goal-numbers/test-bit"><h2>Lesson 2.6</h2>
+<p>This program should copy <code>t0</code> to <code>t2</code> with bit 0 switched on. All the other bits stay as they are. Bit 0 is on already here, so the answer should be 0xb5 again, but the program gives 0xb6.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/test-bit/">Lesson 2.6</a>.</p></template>
+<template id="goal-numbers/flip-bit"><h2>Lesson 2.7</h2>
+<p>This program should copy <code>t0</code> to <code>t2</code> with bit 4 switched off. All the other bits stay as they are. The answer should be 0x1a4, but one more bit is lost.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/flip-bit/">Lesson 2.7</a>.</p></template>
+<template id="goal-numbers/shift"><h2>Lesson 2.8</h2>
+<p>The number in <code>t0</code> is signed. This program should put an eighth of that number in <code>t2</code> with the right sign. For -40 the answer should be -5.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/shift/">Lesson 2.8</a>.</p></template>
+<template id="goal-numbers/compare"><h2>Lesson 2.9</h2>
+<p>The numbers in <code>t1</code> and <code>t2</code> are temperatures below and above zero. This program should put 1 in <code>t0</code> when the temperature in <code>t1</code> is the colder one, and 0 when it is not. Here <code>t1</code> is colder, but the program says 0.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/compare/">Lesson 2.9</a>.</p></template>
+<template id="goal-numbers/overflow"><h2>Lesson 2.10</h2>
+<p>This program should put 1 in <code>t5</code> when the signed sum in <code>t2</code> does not fit, and 0 when it does. The sum of 5 and -3 fits, but the program says 1. The two questions on lines 10 and 11 are right.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../numbers/overflow/">Lesson 2.10</a>.</p></template>
+<template id="goal-numbers/task"><h2>Chapter 2 task</h2>
+<p>This time you write the work yourself. Lesson 2.6 has the mask, and lesson 2.8 has the shift.</p>
+<p>One thing is new. A shift can take the number of places from a register. The name of such a shift has no <code>i</code> at the end, so the shift to the right is <code>srl</code> then.</p>
+<p>Is a bit of the number in <code>t0</code> on or off? The register <code>t1</code> says which bit. Remember that the first bit is bit 0.</p>
+<ul>
+<li>Put 1 in <code>t2</code> when the bit is on</li>
+<li>Put 0 in <code>t2</code> when the bit is off</li>
+<li>Do not change <code>t0</code> or <code>t1</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../numbers/task/">chapter 2 task</a>.</p></template>
+<template id="goal-numbers/more-practice"><h2>Chapter 2 more practice</h2>
+<p>The instruction <code>slti</code> compares a register with a number that stands in the line. Its partner <code>sltiu</code> does the same, and reads both numbers as unsigned.</p>
+<p>Both instructions put 1 in the first register for yes, and 0 for no.</p>
+<p>The instruction <code>and</code> compares two registers bit by bit. A bit of its answer is 1 only when that bit is 1 in both registers.</p>
+<p>A month has at most 31 days. Can the number in <code>t0</code> be the day of a month? The number in <code>t0</code> is signed, so it can also be below 0.</p>
+<ul>
+<li>Put 1 in <code>t2</code> when the number is from 1 to 31</li>
+<li>Put 0 in <code>t2</code> for every other number</li>
+<li>Do not change <code>t0</code></li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../numbers/more-practice/">practice page of chapter 2</a>.</p></template>
+<template id="goal-decisions/branch"><h2>Lesson 3.1</h2>
+<p>A shop sends parcels free from 50 up. The price is in <code>t0</code> and this program should put the cost of sending in <code>t2</code> too. The cost is 0 from 50 up, and 4 below 50. A price of exactly 50 should be free.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../decisions/branch/">Lesson 3.1</a>.</p></template>
+<template id="goal-decisions/loop"><h2>Lesson 3.2</h2>
+<p>This program starts with 1 in <code>t2</code> and should make that number twice as large as many times as <code>t0</code> says. For 5 times the answer should be 32, but the program gives 64. The number in <code>t0</code> is always at least 1.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../decisions/loop/">Lesson 3.2</a>.</p></template>
+<template id="goal-decisions/jump"><h2>Lesson 3.3</h2>
+<p>This program should make the 3 in <code>t1</code> twice as large, two times, and then add 1. The answer should be 13, but the program breaks off.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../decisions/jump/">Lesson 3.3</a>.</p></template>
+<template id="goal-decisions/multiply"><h2>Lesson 3.4</h2>
+<p>Both numbers are unsigned. This program should put the lower half of the product in <code>t2</code> and the upper half in <code>t3</code> as before. The upper half should be 9, but the program says -1.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../decisions/multiply/">Lesson 3.4</a>.</p></template>
+<template id="goal-decisions/divide"><h2>Lesson 3.5</h2>
+<p>A film lasts 135 minutes. This program should put the whole hours in <code>t3</code> and the minutes that are left in <code>t4</code> too. The answer should be 2 hours and 15 minutes. The number in <code>t1</code> should stay as it is.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../decisions/divide/">Lesson 3.5</a>.</p></template>
+<template id="goal-decisions/task"><h2>Chapter 3 task</h2>
+<p>This time you write a whole loop. Everything you need is in lessons 3.1, 3.2 and 3.5.</p>
+<p>How many digits does a number have when you write it in decimal? The number 4096 has four digits.</p>
+<ul>
+<li>The number in <code>t0</code> is unsigned. Do not change that number</li>
+<li>Put how many digits the number has in <code>t2</code></li>
+<li>The number 0 has one digit</li>
+</ul>
+<p>One way is to divide by 10 again and again. Each time, one digit goes away.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../decisions/task/">chapter 3 task</a>.</p></template>
+<template id="goal-decisions/more-practice"><h2>Chapter 3 more practice</h2>
+<p>A program has no cards to mix. So a simple game works out its next number from the last one, and the numbers only look like chance.</p>
+<p>The instruction <code>mulw</code> multiplies the lower 32 bits of two registers, and keeps 32 bits of the product. For unsigned numbers of 32 bits there are <code>divuw</code> and <code>remuw</code> too.</p>
+<p>Draw a card. Put its number from 1 to 52 in <code>t3</code> and work with 32 bits all the way.</p>
+<ul>
+<li>Multiply <code>t0</code> by <code>t1</code></li>
+<li>Add <code>t2</code> to the product</li>
+<li>Read the sum as an unsigned number and divide it by 52. What is left is from 0 to 51</li>
+<li>Add 1, so that the first card is 1</li>
+</ul>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../decisions/more-practice/">practice page of chapter 3</a>.</p></template>
+<template id="goal-lists/load"><h2>Lesson 4.1</h2>
+<p>A machine holds 40 coins, and somebody puts in 5 more. The 40 is in memory, and the name <code>coins</code> marks its place. At the end <code>t2</code> should hold 45, the new number of coins. Instead <code>t2</code> holds a much larger number.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../lists/load/">Lesson 4.1</a>.</p></template>
+<template id="goal-lists/store"><h2>Lesson 4.2</h2>
+<p>A game keeps the best score in memory, and the name <code>best</code> marks its place. Now a player has 45 points, so the 45 in <code>t2</code> should take the place of the 30. But the program breaks off.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../lists/store/">Lesson 4.2</a>.</p></template>
+<template id="goal-lists/next-number"><h2>Lesson 4.3</h2>
+<p>The list <code>pair</code> holds 3 and 8, and the program should swap the two numbers. At the end memory should hold 8 first and then 3. But the first number becomes a very large one.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../lists/next-number/">Lesson 4.3</a>.</p></template>
+<template id="goal-lists/walk"><h2>Lesson 4.4</h2>
+<p>A shop sold 12, 30 and 8 books on three days. The total in <code>t2</code> should be 50, but the program gives 138. The number at <code>price</code> is not part of the list.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../lists/walk/">Lesson 4.4</a>.</p></template>
+<template id="goal-lists/place"><h2>Lesson 4.5</h2>
+<p>A shop has four prices in a list. The register <code>t1</code> says which price is wanted, and the first one is at place 0. Now <code>t1</code> holds 3, so <code>t3</code> should hold the last price, 9. Instead <code>t3</code> holds a number that is not in the list.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../lists/place/">Lesson 4.5</a>.</p></template>
+<template id="goal-lists/task"><h2>Chapter 4 task</h2>
+<p>A list and its length are given, and you write the loop. Everything you need is in lessons 3.1 and 4.4.</p>
+<p>Find the largest number in the list.</p>
+<ul>
+<li>The address of the list is in <code>t0</code></li>
+<li>The length of the list is in <code>t1</code> and is at least 1</li>
+<li>Put the largest number in <code>t2</code></li>
+</ul>
+<p>The numbers are signed, so all of them can be below 0.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../lists/task/">chapter 4 task</a>.</p></template>
+<template id="goal-lists/more-practice"><h2>Chapter 4 more practice</h2>
+<p>You can turn a list round without a second list. Take one address at each end of the list, and swap the two numbers there. Then move both addresses towards the middle.</p>
+<p>You can compare two addresses in the same way as two numbers. An address is never below 0, so use the unsigned branches <code>bltu</code> and <code>bgeu</code> for addresses.</p>
+<p>Turn the list round. At the end memory should hold 5, 4, 3, 2 and 1 in this order.</p>
+<ul>
+<li>The address of the list is in <code>t0</code></li>
+<li>The length of the list is in <code>t1</code> and is at least 1</li>
+<li>You may change every register</li>
+</ul>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../lists/more-practice/">practice page of chapter 4</a>.</p></template>
+<template id="goal-text/load-byte"><h2>Lesson 5.1</h2>
+<p>Two points of a picture stand at <code>dots</code> and the first one has the brightness 230. The program makes the first point 10 brighter, so <code>t3</code> should hold 240. Instead <code>t3</code> holds -16.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/load-byte/">Lesson 5.1</a>.</p></template>
+<template id="goal-text/byte-order"><h2>Lesson 5.2</h2>
+<p>Is a number odd? The rightmost bit of an odd number is 1. The number 1000001 is odd, so <code>t2</code> should hold 1 at the end. Instead <code>t2</code> holds 0.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/byte-order/">Lesson 5.2</a>.</p></template>
+<template id="goal-text/parts"><h2>Lesson 5.3</h2>
+<p>In another shop the first product has 8 left for 120 each. The price should go up by 10, so memory should hold 8, 130, 3 and 990 at the end. But the program changes how many are left.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/parts/">Lesson 5.3</a>.</p></template>
+<template id="goal-text/text-end"><h2>Lesson 5.4</h2>
+<p>How many letters does a word have? The word at <code>word</code> has 4, so <code>t2</code> should hold 4 at the end. Instead <code>t2</code> holds 5.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/text-end/">Lesson 5.4</a>.</p></template>
+<template id="goal-text/change-letter"><h2>Lesson 5.5</h2>
+<p>The program should turn the word cost into the word coat, so the third letter should change. At the end memory should hold coat. But the last letter is gone too.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/change-letter/">Lesson 5.5</a>.</p></template>
+<template id="goal-text/room"><h2>Lesson 5.6</h2>
+<p>This program counts the bytes that are left, and cuts a name that is too long. The room has 6 bytes, so at the end it should hold Barce and a 0. The price should still be 45. But the price is 0 at the end.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/room/">Lesson 5.6</a>.</p></template>
+<template id="goal-text/past-end"><h2>Lesson 5.7</h2>
+<p>How many letters does the first word of a text have? The loop counts until it finds the space after the word. But this text is a single word with no space, so <code>t2</code> holds far too much. At the end <code>t2</code> should hold 6.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../text/past-end/">Lesson 5.7</a>.</p></template>
+<template id="goal-text/task"><h2>Chapter 5 task</h2>
+<p>The addresses and the size of the room are given, and you write the loop. Everything you need is in lessons 5.4 and 5.6.</p>
+<p>Copy the text to the room, and put a 0 after the copy.</p>
+<ul>
+<li>The address of the text is in <code>t0</code></li>
+<li>The address of the room is in <code>t1</code></li>
+<li>The size of the room in bytes is in <code>t2</code> and is at least 1</li>
+</ul>
+<p>If the text is too long, copy only as many letters as fit together with the 0. Change nothing in memory outside the room.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../text/task/">chapter 5 task</a>.</p></template>
+<template id="goal-text/more-practice"><h2>Chapter 5 more practice</h2>
+<p>The letters from a to z have the numbers 97 to 122, one after the other. The capitals from A to Z have the numbers 65 to 90. So every small letter is exactly 32 more than its capital.</p>
+<p>Spaces, digits and other characters have numbers outside these two groups.</p>
+<p>Turn every small letter of the text into its capital, and leave every other character as it is. The address of the text is in <code>t0</code> at the start. At the end memory should hold this text:</p>
+<pre class="code-block" tabindex="0"><code>RAIN AT 7!</code></pre>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../text/more-practice/">practice page of chapter 5</a>.</p></template>
+<template id="goal-instructions/run-number"><h2>Lesson 6.1</h2>
+<p>This program should take 8 from 50, so <code>t2</code> should hold 42 at the end. Instead <code>t2</code> holds 58.</p>
+<p>Here are an addition and a subtraction that put the answer in <code>t3</code> instead. Only one digit is different.</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Instruction</th><th scope="col">Number</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>add</code></th><td>0x00628e33</td></tr>
+<tr><th scope="row"><code>sub</code></th><td>0x40628e33</td></tr>
+</tbody>
+</table></div>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../instructions/run-number/">Lesson 6.1</a>.</p></template>
+<template id="goal-instructions/short-forms"><h2>Lesson 6.2</h2>
+<p>This program should add 30 and 12 and leave the sum in the register <code>t2</code> for later. So <code>t2</code> should hold 42 at the end. Instead <code>t2</code> holds 0.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../instructions/short-forms/">Lesson 6.2</a>.</p></template>
+<template id="goal-instructions/find-registers"><h2>Lesson 6.3</h2>
+<p>Which is the second register that the <code>add</code> reads? On line 3 the second register is <code>t1</code> and its number is 6. So <code>t2</code> should hold 6 at the end, but <code>t2</code> holds 5.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../instructions/find-registers/">Lesson 6.3</a>.</p></template>
+<template id="goal-instructions/number-inside"><h2>Lesson 6.4</h2>
+<p>Which number does the <code>addi</code> on line 3 add? The answer is -12, so <code>t3</code> should hold -12 at the end. Instead <code>t3</code> holds 4084.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the last step of <a href="../instructions/number-inside/">Lesson 6.4</a>.</p></template>
+<template id="goal-instructions/next-instruction"><h2>Lesson 6.5</h2>
+<p>The number in <code>t1</code> says how many of the last three <code>addi</code> lines to skip. Here two lines should be skipped, so <code>t2</code> should hold 100 at the end. Instead the program breaks off.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../instructions/next-instruction/">Lesson 6.5</a>.</p></template>
+<template id="goal-instructions/branch-distance"><h2>Lesson 6.6</h2>
+<p>Somebody typed the distance of this branch, and later added one more line. The branch should skip all three <code>addi</code> lines, so <code>t2</code> should hold 5 at the end. Instead <code>t2</code> holds 105.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../instructions/branch-distance/">Lesson 6.6</a>.</p></template>
+<template id="goal-instructions/task"><h2>Chapter 6 task</h2>
+<p>This time you write all the lines. Everything you need is in lessons 6.3 and 6.4.</p>
+<p>The register <code>t0</code> holds the address of the instruction. Read the instruction, and leave three numbers in the registers:</p>
+<ul>
+<li>In <code>t1</code> the register where the sum goes, 28 for the instruction here</li>
+<li>In <code>t2</code> the register that the <code>addi</code> reads, 6 for the instruction here</li>
+<li>In <code>t3</code> the number that the <code>addi</code> adds, -12 for the instruction here</li>
+</ul>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Bits</th><th scope="col">What they say</th></tr></thead>
+<tbody>
+<tr><th scope="row">20 to 31</th><td>the number, signed</td></tr>
+<tr><th scope="row">15 to 19</th><td>the register that the <code>addi</code> reads</td></tr>
+<tr><th scope="row">7 to 11</th><td>where the sum goes</td></tr>
+</tbody>
+</table></div>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../instructions/task/">chapter 6 task</a>.</p></template>
+<template id="goal-instructions/more-practice"><h2>Chapter 6 more practice</h2>
+<p>The rightmost 7 bits of an instruction say what kind it is, and for every branch those bits are 99.</p>
+<p>The list ends with a 0, as a text does. The number 0 is not an instruction.</p>
+<p>Count the branches in the list, and leave the count in <code>t2</code> at the end. The address of the first instruction is in <code>t0</code> at the start. This list has two branches.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../instructions/more-practice/">practice page of chapter 6</a>.</p></template>
+<template id="goal-instructions/branch-pieces"><h2>Chapter 6 more practice</h2>
+<p>A branch holds how far to go. But the bits of that distance stand in four different places, so that the registers can stay where they always are.</p>
+<p>The table shows the pieces. Bit 0 of the distance is not in the instruction, because a distance is always even.</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Bits of the branch</th><th scope="col">Bits of the distance</th></tr></thead>
+<tbody>
+<tr><th scope="row">8 to 11</th><td>1 to 4</td></tr>
+<tr><th scope="row">25 to 30</th><td>5 to 10</td></tr>
+<tr><th scope="row">7</th><td>11</td></tr>
+<tr><th scope="row">31</th><td>12 and all above, the sign</td></tr>
+</tbody>
+</table></div>
+<p>Find the distance of the branch, and leave the distance in <code>t2</code> at the end. The branch here goes back by 8 bytes, so <code>t2</code> should hold -8. The address of the branch is in <code>t0</code> at the start.</p>
+<p>One way is to make one piece at a time in another register, and to join the piece and <code>t2</code> with an <code>or</code> each time.</p>
+<p class="small">This page runs your program and does not check it, and it does not show memory. To check the program, copy it to the <a href="../instructions/branch-pieces/">practice page of chapter 6</a>.</p></template>
+<template id="goal-large-numbers/upper-part"><h2>Lesson 7.1</h2>
+<p>This program should add 24576 to the number in <code>t0</code> and leave the answer in <code>t2</code> at the end. The answer should be 24676 because <code>t0</code> holds 100. Instead <code>t2</code> holds 100663396.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../large-numbers/upper-part/">Lesson 7.1</a>.</p></template>
+<template id="goal-large-numbers/lower-part"><h2>Lesson 7.2</h2>
+<p>This program should add 10000 to the number in <code>t0</code> and leave the answer in <code>t2</code> at the end. The number 10000 is 2 times 4096, plus 1808. The answer should be 10007 because <code>t0</code> holds 7. Instead <code>t2</code> holds 1815.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../large-numbers/lower-part/">Lesson 7.2</a>.</p></template>
+<template id="goal-large-numbers/take-away"><h2>Lesson 7.3</h2>
+<p>This program should add 15000 to the number in <code>t0</code> and leave the answer in <code>t2</code> at the end. The answer should be 15020 because <code>t0</code> holds 20. Instead <code>t2</code> holds 10924.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../large-numbers/take-away/">Lesson 7.3</a>.</p></template>
+<template id="goal-large-numbers/in-memory"><h2>Lesson 7.4</h2>
+<p>The number of seconds since 1970 is at <code>time</code> in memory. This program should add one day, 86400 seconds, and leave the answer in <code>t2</code> at the end. The answer should be 5000086400. Instead <code>t2</code> holds 705119104.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../large-numbers/in-memory/">Lesson 7.4</a>.</p></template>
+<template id="goal-large-numbers/near-program"><h2>Lesson 7.5</h2>
+<p>Somebody typed the address of <code>price</code> in this program. Later the program got one more line, and the data moved. Three things at the price of 40 should cost 120, so <code>t3</code> should hold 120 at the end. Instead <code>t3</code> holds 515396075865.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../large-numbers/near-program/">Lesson 7.5</a>.</p></template>
+<template id="goal-large-numbers/task"><h2>Chapter 7 task</h2>
+<p>This time you do the work of the assembler, and write all the lines. The assembler splits a large number in two. A <code>lui</code> loads a multiple of 4096, and an <code>addi</code> adds the rest.</p>
+<p>A <code>div</code> says how many times one number goes into another, and a <code>rem</code> gives what is left.</p>
+<p>A number is in <code>t0</code> at the start. Which <code>lui</code> and which <code>addi</code> load this number? Leave two numbers in the registers:</p>
+<ul>
+<li>In <code>t1</code> goes the number for the <code>lui</code> which is 2 here</li>
+<li>In <code>t2</code> goes the number for the <code>addi</code> which is -1192 here</li>
+</ul>
+<p>The number for the <code>addi</code> has to be from -2048 to 2047.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../large-numbers/task/">chapter 7 task</a>.</p></template>
+<template id="goal-large-numbers/more-practice"><h2>Chapter 7 more practice</h2>
+<p>A <code>lui</code> makes a number of 32 bits, and a register has 64. The <code>lui</code> fills the upper 32 bits of the register with copies of bit 31, the leftmost bit of its number. In 0x80000000 this bit is 1.</p>
+<p>This program should add 0x80000000, which is 2147483648, to the number in <code>t0</code> and leave the answer in <code>t2</code> at the end. The answer should be 2147483653 because <code>t0</code> holds 5. Instead <code>t2</code> holds -2147483643.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../large-numbers/more-practice/">practice page of chapter 7</a>.</p></template>
+<template id="goal-functions/call-function"><h2>Lesson 8.1</h2>
+<p>This program should call the function <code>square</code> with 6 and copy the answer to <code>t1</code> at the end. The answer should be 36, because 6 times 6 is 36. Instead <code>t1</code> holds 6.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../functions/call-function/">Lesson 8.1</a>.</p></template>
+<template id="goal-functions/keep-number"><h2>Lesson 8.2</h2>
+<p>This program should add the squares of 3 and 4, and leave the sum in <code>t2</code> at the end. The sum should be 25, because 9 and 16 make 25. Instead <code>t2</code> holds 20.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../functions/keep-number/">Lesson 8.2</a>.</p></template>
+<template id="goal-functions/use-stack"><h2>Lesson 8.3</h2>
+<p>This program should call the function <code>cube</code> with 4 and add the 1000 from <code>s2</code> to the answer. The sum should be 1064 in <code>t1</code> at the end, because 4 times 4 times 4 is 64. Instead <code>t1</code> holds 80.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../functions/use-stack/">Lesson 8.3</a>.</p></template>
+<template id="goal-functions/nested-call"><h2>Lesson 8.4</h2>
+<p>This program should call <code>next_even</code> with 6. That function calls <code>double</code> and then adds 2, so <code>t1</code> should hold 14 at the end. Instead the program breaks off.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../functions/nested-call/">Lesson 8.4</a>.</p></template>
+<template id="goal-functions/self-call"><h2>Lesson 8.5</h2>
+<p>This program should multiply all the numbers from 1 to 5, and leave the answer in <code>t1</code> at the end. The answer should be 120. Instead <code>t1</code> holds 1.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the last step of <a href="../functions/self-call/">Lesson 8.5</a>.</p></template>
+<template id="goal-functions/task"><h2>Chapter 8 task</h2>
+<p>The function <code>total</code> is ready. It adds up a list. You write the function <code>average</code> that calls <code>total</code> and divides the sum by how many numbers there are.</p>
+<p>By agreement a function may change all the a registers and t registers. So <code>total</code> may change them too.</p>
+<p>Write the function <code>average</code> here:</p>
+<ul>
+<li>It gets the address of a list in <code>a0</code></li>
+<li>It gets how many numbers the list has in <code>a1</code></li>
+<li>It leaves the average in <code>a0</code></li>
+<li>For a list with no numbers, the average is 0</li>
+</ul>
+<p>The program calls it for two lists. At the end <code>s1</code> should hold 6 and <code>s2</code> should hold -2.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../functions/task/">chapter 8 task</a>.</p></template>
+<template id="goal-functions/more-practice"><h2>Chapter 8 more practice</h2>
+<p>The address of a function is a number, and a program can keep such numbers in memory. The list <code>jobs</code> below holds three addresses. The program loads one of them, and <code>jalr</code> calls the function at that address.</p>
+<p>The number in <code>t0</code> says which function to call:</p>
+<ul>
+<li>With 0 it is <code>double</code></li>
+<li>With 1 it is <code>square</code></li>
+<li>With 2 it is <code>negate</code></li>
+</ul>
+<p>With 1 in <code>t0</code> this program should call <code>square</code> with 7. So <code>t1</code> should hold 49 at the end. Instead the program breaks off.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../functions/more-practice/">practice page of chapter 8</a>.</p></template>
+<template id="goal-functions/ninth-value"><h2>Chapter 8 more practice</h2>
+<p>The first eight values for a function go in <code>a0</code> to <code>a7</code> in order. There is no <code>a8</code> for a ninth value. By agreement the program stores it on the stack, at the address in <code>sp</code> when it calls the function.</p>
+<p>The function <code>last_two</code> should add its eighth value and its ninth value. They are 80 and 90 here, so <code>t1</code> should hold 170 at the end. Instead <code>t1</code> holds 160.</p>
+<p class="small">This page runs your program and does not check it. To check the program, copy it to the <a href="../functions/ninth-value/">practice page of chapter 8</a>.</p></template>
+<script type="application/json" data-playground-data>{"blank":".text\n.globl _start\n_start:\n    # Your code here\n\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","lessons":{"first-programs/first-program":{"title":"Lesson 1.1","name":"lesson 1.1","href":"../first-programs/first-program/"},"first-programs/stepping":{"title":"Lesson 1.2","name":"lesson 1.2","href":"../first-programs/stepping/"},"first-programs/add":{"title":"Lesson 1.3","name":"lesson 1.3","href":"../first-programs/add/"},"first-programs/running-total":{"title":"Lesson 1.4","name":"lesson 1.4","href":"../first-programs/running-total/"},"first-programs/large-number":{"title":"Lesson 1.5","name":"lesson 1.5","href":"../first-programs/large-number/"},"first-programs/start":{"title":"Lesson 1.6","name":"lesson 1.6","href":"../first-programs/start/"},"first-programs/end":{"title":"Lesson 1.7","name":"lesson 1.7","href":"../first-programs/end/"},"first-programs/task":{"title":"Chapter 1 task","name":"chapter 1 task","href":"../first-programs/task/","asks":true},"first-programs/more-practice":{"title":"Chapter 1 more practice","name":"chapter 1 more practice","href":"../first-programs/more-practice/","asks":true},"numbers/hexadecimal":{"title":"Lesson 2.1","name":"lesson 2.1","href":"../numbers/hexadecimal/"},"numbers/negative":{"title":"Lesson 2.2","name":"lesson 2.2","href":"../numbers/negative/"},"numbers/wrap":{"title":"Lesson 2.3","name":"lesson 2.3","href":"../numbers/wrap/"},"numbers/carry":{"title":"Lesson 2.4","name":"lesson 2.4","href":"../numbers/carry/"},"numbers/words":{"title":"Lesson 2.5","name":"lesson 2.5","href":"../numbers/words/"},"numbers/test-bit":{"title":"Lesson 2.6","name":"lesson 2.6","href":"../numbers/test-bit/"},"numbers/flip-bit":{"title":"Lesson 2.7","name":"lesson 2.7","href":"../numbers/flip-bit/"},"numbers/shift":{"title":"Lesson 2.8","name":"lesson 2.8","href":"../numbers/shift/"},"numbers/compare":{"title":"Lesson 2.9","name":"lesson 2.9","href":"../numbers/compare/"},"numbers/overflow":{"title":"Lesson 2.10","name":"lesson 2.10","href":"../numbers/overflow/"},"numbers/task":{"title":"Chapter 2 task","name":"chapter 2 task","href":"../numbers/task/","asks":true},"numbers/more-practice":{"title":"Chapter 2 more practice","name":"chapter 2 more practice","href":"../numbers/more-practice/","asks":true},"decisions/branch":{"title":"Lesson 3.1","name":"lesson 3.1","href":"../decisions/branch/"},"decisions/loop":{"title":"Lesson 3.2","name":"lesson 3.2","href":"../decisions/loop/"},"decisions/jump":{"title":"Lesson 3.3","name":"lesson 3.3","href":"../decisions/jump/"},"decisions/multiply":{"title":"Lesson 3.4","name":"lesson 3.4","href":"../decisions/multiply/"},"decisions/divide":{"title":"Lesson 3.5","name":"lesson 3.5","href":"../decisions/divide/"},"decisions/task":{"title":"Chapter 3 task","name":"chapter 3 task","href":"../decisions/task/","asks":true},"decisions/more-practice":{"title":"Chapter 3 more practice","name":"chapter 3 more practice","href":"../decisions/more-practice/","asks":true},"lists/load":{"title":"Lesson 4.1","name":"lesson 4.1","href":"../lists/load/"},"lists/store":{"title":"Lesson 4.2","name":"lesson 4.2","href":"../lists/store/"},"lists/next-number":{"title":"Lesson 4.3","name":"lesson 4.3","href":"../lists/next-number/"},"lists/walk":{"title":"Lesson 4.4","name":"lesson 4.4","href":"../lists/walk/"},"lists/place":{"title":"Lesson 4.5","name":"lesson 4.5","href":"../lists/place/"},"lists/task":{"title":"Chapter 4 task","name":"chapter 4 task","href":"../lists/task/","asks":true},"lists/more-practice":{"title":"Chapter 4 more practice","name":"chapter 4 more practice","href":"../lists/more-practice/","asks":true},"text/load-byte":{"title":"Lesson 5.1","name":"lesson 5.1","href":"../text/load-byte/"},"text/byte-order":{"title":"Lesson 5.2","name":"lesson 5.2","href":"../text/byte-order/"},"text/parts":{"title":"Lesson 5.3","name":"lesson 5.3","href":"../text/parts/"},"text/text-end":{"title":"Lesson 5.4","name":"lesson 5.4","href":"../text/text-end/"},"text/change-letter":{"title":"Lesson 5.5","name":"lesson 5.5","href":"../text/change-letter/"},"text/room":{"title":"Lesson 5.6","name":"lesson 5.6","href":"../text/room/"},"text/past-end":{"title":"Lesson 5.7","name":"lesson 5.7","href":"../text/past-end/"},"text/task":{"title":"Chapter 5 task","name":"chapter 5 task","href":"../text/task/","asks":true},"text/more-practice":{"title":"Chapter 5 more practice","name":"chapter 5 more practice","href":"../text/more-practice/","asks":true},"instructions/run-number":{"title":"Lesson 6.1","name":"lesson 6.1","href":"../instructions/run-number/"},"instructions/short-forms":{"title":"Lesson 6.2","name":"lesson 6.2","href":"../instructions/short-forms/"},"instructions/find-registers":{"title":"Lesson 6.3","name":"lesson 6.3","href":"../instructions/find-registers/"},"instructions/number-inside":{"title":"Lesson 6.4","name":"lesson 6.4","href":"../instructions/number-inside/"},"instructions/next-instruction":{"title":"Lesson 6.5","name":"lesson 6.5","href":"../instructions/next-instruction/"},"instructions/branch-distance":{"title":"Lesson 6.6","name":"lesson 6.6","href":"../instructions/branch-distance/"},"instructions/task":{"title":"Chapter 6 task","name":"chapter 6 task","href":"../instructions/task/","asks":true},"instructions/more-practice":{"title":"Chapter 6 more practice","name":"chapter 6 more practice","href":"../instructions/more-practice/","asks":true},"instructions/branch-pieces":{"title":"Chapter 6 more practice","name":"chapter 6 more practice","href":"../instructions/branch-pieces/","asks":true},"large-numbers/upper-part":{"title":"Lesson 7.1","name":"lesson 7.1","href":"../large-numbers/upper-part/"},"large-numbers/lower-part":{"title":"Lesson 7.2","name":"lesson 7.2","href":"../large-numbers/lower-part/"},"large-numbers/take-away":{"title":"Lesson 7.3","name":"lesson 7.3","href":"../large-numbers/take-away/"},"large-numbers/in-memory":{"title":"Lesson 7.4","name":"lesson 7.4","href":"../large-numbers/in-memory/"},"large-numbers/near-program":{"title":"Lesson 7.5","name":"lesson 7.5","href":"../large-numbers/near-program/"},"large-numbers/task":{"title":"Chapter 7 task","name":"chapter 7 task","href":"../large-numbers/task/","asks":true},"large-numbers/more-practice":{"title":"Chapter 7 more practice","name":"chapter 7 more practice","href":"../large-numbers/more-practice/","asks":true},"functions/call-function":{"title":"Lesson 8.1","name":"lesson 8.1","href":"../functions/call-function/"},"functions/keep-number":{"title":"Lesson 8.2","name":"lesson 8.2","href":"../functions/keep-number/"},"functions/use-stack":{"title":"Lesson 8.3","name":"lesson 8.3","href":"../functions/use-stack/"},"functions/nested-call":{"title":"Lesson 8.4","name":"lesson 8.4","href":"../functions/nested-call/"},"functions/self-call":{"title":"Lesson 8.5","name":"lesson 8.5","href":"../functions/self-call/"},"functions/task":{"title":"Chapter 8 task","name":"chapter 8 task","href":"../functions/task/","asks":true},"functions/more-practice":{"title":"Chapter 8 more practice","name":"chapter 8 more practice","href":"../functions/more-practice/","asks":true},"functions/ninth-value":{"title":"Chapter 8 more practice","name":"chapter 8 more practice","href":"../functions/ninth-value/","asks":true}},"challenges":[{"id":"play.lines","title":"Three lines","fix":{"goal":["Output should show these three lines:",{"code":"Red\nGreen\nBlue"},"You need to change only the text on line 4. Lesson 1.1 shows how a line ends."],"program":"# The message\n.section .rodata\nmessage:\n    .ascii \"Red Green Blue\\n\"\n.equ length, . - message\n\n.text\n.globl _start\n_start:\n    # Show the message\n    li a0, 1\n    la a1, message\n    li a2, length\n    li a7, 64\n    ecall\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","expect":{"out":"Red\nGreen\nBlue"},"hints":[{"phase":"output","out":"^$","text":"Nothing showed. Only the text on line 4 needs a change, and it stays between its quotation marks."},{"phase":"output","out":"\\0$","text":"The lines are right. But `.asciz` also sends one more character, a zero that does not show. Use `.ascii` as line 4 did."},{"phase":"output","out":"/n","text":"A slash on line 4 leans the wrong way. A backslash belongs there, as at the end of the text."},{"phase":"output","out":"^Red ?n ?Green ?n ?Blue","text":"Output shows the letter `n` because no backslash stands before that letter on line 4. Put a backslash right before the letter."},{"phase":"output","out":"^Red[^\\n]*Green[^\\n]*Blue\\n*$","text":"Output still shows all three words on one line. The `\\n` on line 4 ends the line after `Blue` only. Which two words should have a `\\n` right after the word too?","more":"On line 4, put `\\n` right after `Red` in place of the space. Do the same right after `Green` there."},{"phase":"output","out":"^Red *\\n *Green +Blue$","text":"The first line is right. On line 4, the next `\\n` belongs right after `Green` in place of the space."},{"phase":"output","out":"^Red +Green *\\n *Blue$","text":"The last line is right. On line 4, another `\\n` belongs right after `Red` in place of the space."},{"phase":"output","out":"^Red *\\n *Green *\\n *Blue *$","text":"The three lines are there, but one line has an extra space. On line 4, take out every space beside a `\\n` in the text."},{"phase":"output","out":"^Red\\n+Green\\n+Blue\\n*$","text":"There is an empty line. On line 4, one `\\n` after each word is enough."},{"phase":"output","out":"^[^\\n]*\\n[^\\n]*$","text":"Output shows two lines. One more line has to end early."}],"general":"Compare Output one line at a time. Capital letters count too. Output should show exactly this:","solution":{"change":[["Red Green Blue","Red\\nGreen\\nBlue"]],"why":"Each `\\n` ends a line, so one stands after every word."},"pass":"One message can hold as many lines as you like. Each newline ends one line."}},{"id":"play.bill","title":"The wrong bill","fix":{"goal":["A shop adds up three prices: 4, 6 and 10. The total should be 20, but this program gets another number. Two lines have a fault. Use Step to find both faults. The program should:",{"list":["leave each price in its own register","put the total in `t2`"]}],"program":".text\n.globl _start\n_start:\n    # Three prices\n    li t0, 4\n    li t1, 6\n    li t3, 10\n\n    # The total\n    add t1, t0, t1\n    add t2, t0, t3\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","expect":{"t0":4,"t1":6,"t3":10,"t2":20},"again":[{"name":"t0","register":"t0","from":4,"to":19,"expect":{"t0":19,"t1":6,"t3":10,"t2":35}},{"name":"t1","register":"t1","from":6,"to":7,"expect":{"t0":4,"t1":7,"t3":10,"t2":21}},{"name":"t3","register":"t3","from":10,"to":100,"expect":{"t0":4,"t1":6,"t3":100,"t2":110}}],"hints":[{"phase":"registers","regs":{"t1":10,"t2":14},"text":"One price has changed. Step until line 10 has run and see which register gets the sum. Line 11 has a fault of its own."},{"phase":"registers","regs":{"t1":10,"t2":20},"text":"The total is right, but the price in `t1` is lost. The first sum needs a place of its own."},{"phase":"registers","wrong":["t0","t1","t3"],"text":"One of the three prices has changed. Your program should only read the prices."},{"phase":"registers","regs":{"t2":14},"text":"The total is 4 + 10, so the second price is missing. Which line should have added the second price?"},{"phase":"registers","regs":{"t2":16},"text":"The total is 6 + 10, so the first price is missing. Which line should have added the first price?"},{"phase":"registers","regs":{"t2":10},"text":"The total is 10, so part of the bill is missing. Step through the two `add` lines and watch the total after each one."},{"phase":"start","text":"Nearly. Your program works only if `t2` holds 0 before you put anything in it. On another computer `t2` may hold another number."},{"phase":"again","text":"The total is right for these prices only. The page tried other prices, and the total did not follow. Let the processor add the registers."}],"general":"Step through the two `add` lines. After each line, ask which register got the sum, and whether the sum belongs in that register.","solution":{"change":[["add t1, t0, t1","add t2, t0, t1"],["add t2, t0, t3","add t2, t2, t3"]],"why":"The first sum goes to `t2` so no price is lost, and the second line goes on from that sum."},"pass":"You found both faults. The page also tried other prices, and the total was right each time."}},{"id":"play.swap","title":"Change places","fix":{"goal":["This program puts 3 in `t0` and 8 in `t1` when it starts. Make the two numbers change places. At the end:",{"list":["the number from `t1` should be in `t0`","the number from `t0` should be in `t1`"]},"You may use other registers on the way."],"program":".text\n.globl _start\n_start:\n    # Two numbers\n    li t0, 3\n    li t1, 8\n\n    # Your code here\n\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","expect":{"t0":8,"t1":3},"again":[{"name":"t0","register":"t0","from":3,"to":20,"expect":{"t0":8,"t1":20}},{"name":"t1","register":"t1","from":8,"to":30,"expect":{"t0":30,"t1":3}}],"hints":[{"phase":"registers","source":"^(?![\\s\\S]*\\b(?:li|addi)\\s+t0\\s*,(?:\\s*(?:x0|zero)\\s*,)?\\s*3\\b)|^(?![\\s\\S]*\\b(?:li|addi)\\s+t1\\s*,(?:\\s*(?:x0|zero)\\s*,)?\\s*8\\b)","text":"The program now starts with other numbers. On lines 5 and 6, put 3 in `t0` and 8 in `t1` again. Then write lines below line 6 that make the two numbers change places."},{"phase":"registers","regs":{"t0":3,"t1":8},"text":"Both numbers are still where they began. Adding 0 to a number gives the same number, so an `add` with `x0` makes a copy."},{"phase":"registers","regs":{"t0":8,"t1":8},"text":"Now both registers hold 8, and the 3 is gone. Writing to a register loses what was there. Where could the 3 wait?"},{"phase":"registers","regs":{"t0":3,"t1":3},"text":"Now both registers hold 3, and the 8 is gone. Writing to a register loses what was there. Where could the 8 wait?"},{"phase":"start","text":"Nearly. Your program works only if another register holds 0 to begin with. On another computer that register may hold another number. Only `x0` is always 0."},{"phase":"again","source":"^(?![\\s\\S]*\\b(?:li|addi)\\s+t0\\s*,(?:\\s*(?:x0|zero)\\s*,)?\\s*3\\b)|^(?![\\s\\S]*\\b(?:li|addi)\\s+t1\\s*,(?:\\s*(?:x0|zero)\\s*,)?\\s*8\\b)","text":"The program now starts with other numbers. On lines 5 and 6, put 3 in `t0` and 8 in `t1` again. Then write lines below line 6 that make the two numbers change places."},{"phase":"again","text":"The answer is right for 3 and 8 only. The page began with other numbers, and those numbers did not change places. Copy the registers, whatever they hold."}],"general":"You want to swap two full glasses, and you have a third one that is empty. What do you pour first?","solution":{"change":[["# Your code here","add t2, t0, x0\n    add t0, t1, x0\n    add t1, t2, x0"]],"why":"The register `t2` keeps the first number safe while the second number moves."},"pass":"The numbers changed places. The page also tried other numbers, and those numbers changed places too. The usual way is a third register, which keeps one number safe while the other moves."}},{"id":"play.five","title":"Five times","fix":{"goal":["Multiply the number in `t0` by five, using only what you know from Chapter 1. Your program should:",{"list":["put the answer in `t1`","leave the number in `t0` as it is"]},"Three `add` lines are enough, but any number of lines is right."],"program":".text\n.globl _start\n_start:\n    # One number\n    li t0, 4\n\n    # Your code here\n\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","expect":{"t0":4,"t1":20},"again":[{"name":"t0","register":"t0","from":4,"to":9,"expect":{"t0":9,"t1":45}}],"hints":[{"phase":"registers","wrong":["t0"],"text":"The number in `t0` has changed. Your program should only read that number. Use `t1` for the answer."},{"phase":"registers","regs":{"t1":0},"text":"Nothing is in `t1` yet. An `add` may read the same register twice. What do you get when you add `t0` to itself?"},{"phase":"registers","regs":{"t1":8},"text":"Your answer is two times the number. A good start."},{"phase":"registers","regs":{"t1":12},"text":"Your answer is three times the number. Go on."},{"phase":"registers","regs":{"t1":16},"text":"Your answer is four times the number. One more to go."},{"phase":"registers","regs":{"t1":24},"text":"Your answer is six times the number, one too many."},{"phase":"registers","regs":{"t1":32},"text":"Your answer is eight times the number. Each time you add `t1` to itself it doubles."},{"phase":"start","text":"Nearly. Your program works only if `t1` holds 0 before you put anything in it. On another computer `t1` may hold another number."},{"phase":"again","text":"The number 20 is right for 4 only. The page tried 9, and the answer did not follow. Read `t0` itself, whatever it holds."}],"general":"Step through your lines. After each line, work out how many times the first number is in `t1` now.","solution":{"change":[["# Your code here","add t1, t0, t0\n    add t1, t1, t1\n    add t1, t1, t0"]],"why":"Twice the number, twice that again, and then the number once more makes five times."},"pass":"Your program multiplies by five. The page also tried another number, and the answer was right. With additions only, three lines are enough: twice the number, four times, and then once more."}}]}</script>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

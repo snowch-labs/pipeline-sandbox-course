@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: More practice: Find where a branch goes · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 6: Instructions as numbers</a> <span>Optional</span></p>
+<article data-lesson="instructions/branch-pieces">
+<h1 aria-describedby="place">More practice: Find where a branch goes</h1>
+<div class="intro">
+<p>A branch holds how far to go. But the bits of that distance stand in four different places, so that the registers can stay where they always are.</p>
+<p>The table shows the pieces. Bit 0 of the distance is not in the instruction, because a distance is always even.</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Bits of the branch</th><th scope="col">Bits of the distance</th></tr></thead>
+<tbody>
+<tr><th scope="row">8 to 11</th><td>1 to 4</td></tr>
+<tr><th scope="row">25 to 30</th><td>5 to 10</td></tr>
+<tr><th scope="row">7</th><td>11</td></tr>
+<tr><th scope="row">31</th><td>12 and all above, the sign</td></tr>
+</tbody>
+</table></div>
+</div>
+<div class="lesson-form">
+<div class="lesson-card">
+<div data-fix-goal>
+<p>Find the distance of the branch, and leave the distance in <code>t2</code> at the end. The branch here goes back by 8 bytes, so <code>t2</code> should hold -8. The address of the branch is in <code>t0</code> at the start.</p>
+<p>One way is to make one piece at a time in another register, and to join the piece and <code>t2</code> with an <code>or</code> each time.</p>
+</div>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<section class="lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="17">
+.data
+code:
+    # bne t0, x0, .-8
+    .word 0xfe029ce3
+
+.text
+.globl _start
+_start:
+    la t0, code
+
+    # Your code here
+
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+</div>
+<div class="lesson-card">
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="run-button primary" data-run>Run</button><button type="button" class="step-button" data-step-button>Step</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers has-hex has-addresses" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds memory" data-memory hidden></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+<div class="lesson-done" data-done hidden><p><strong>Done.</strong></p><a class="button primary" href="../../large-numbers/">Next: Chapter 7: Large numbers and addresses</a></div>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"instructions/branch-pieces","hex":true,"whole":true,"memory":{"code":"instructions"},"fix":{"goal":["Find the distance of the branch, and leave the distance in `t2` at the end. The branch here goes back by 8 bytes, so `t2` should hold -8. The address of the branch is in `t0` at the start.","One way is to make one piece at a time in another register, and to join the piece and `t2` with an `or` each time."],"program":".data\ncode:\n    # bne t0, x0, .-8\n    .word 0xfe029ce3\n\n.text\n.globl _start\n_start:\n    la t0, code\n\n    # Your code here\n\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","expect":{"t2":-8},"again":[{"name":"short","set":{"code":{"words":[5731]}},"expect":{"t2":12}},{"name":"middle","set":{"code":{"words":[2113929315]}},"expect":{"t2":2016}},{"name":"bit 11","set":{"code":{"words":[227]}},"expect":{"t2":2048}},{"name":"farthest","set":{"code":{"words":[2113933283]}},"expect":{"t2":4094}},{"name":"back","set":{"code":{"words":[2147483747]}},"expect":{"t2":-4096}},{"name":"registers","set":{"code":{"words":[33523299]}},"expect":{"t2":12}},{"name":"moved","address":262144,"expect":{"t2":-8}}],"hints":[{"phase":"endless","text":"The program never ends. This page needs no loop, because there is only one branch to read."},{"phase":"crash","text":"The program used an address where it has no memory. The address in `t0` is needed for the load. Does another line change `t0` before the load runs?"},{"phase":"registers","regs":{"t2":0},"text":"The number in `t2` is 0 at the end. Begin with bits 8 to 11: move the instruction right by 7 and keep the bits of 30. That is the first piece."},{"phase":"registers","regs":{"t2":24},"text":"The first piece is right: bits 1 to 4 make 24. Next come bits 25 to 30, which are bits 5 to 10 of the distance."},{"phase":"registers","regs":{"t2":2040},"text":"Bits 1 to 10 are right. Bit 11 is still missing, and so is the sign."},{"phase":"registers","regs":{"t2":4088},"text":"Bits 1 to 11 are right. The leftmost bit of the branch is the sign, and the sign goes to bit 12 and to all bits above."},{"phase":"registers","regs":{"t2":8184},"text":"The leftmost bit goes to bit 12 now, but also to all bits above. Which shift makes copies of the leftmost bit?"},{"phase":"registers","regs":{"t2":8},"text":"The size is right, but the sign is wrong. This branch goes back."},{"phase":"start","text":"Nearly. Your program works only if some register holds 0 before you put a number there. Which register does your program read first?"},{"phase":"again","source":"^(?![^]*\\bcode\\s*:)","text":"The page puts other branches at `code` to check your program, and that name is gone. Put the name back in front of the number."},{"phase":"again","fails":["registers"],"text":"Nearly. The page also tried a branch that compares other registers, and the bits of the registers came into the distance. Clear all bits that do not belong to the piece."},{"phase":"again","fails":["moved"],"text":"Nearly. The page moved the program to another part of memory, and then the address was wrong. Use the address in `t0` and do not type one."},{"phase":"again","text":"The -8 is right for this branch, but not for every branch that the page tried. Go through the four pieces in the table. Does each piece go to its own bits, and does nothing else?"}],"general":"Make each of the four pieces: move its bits to where they belong in the distance, and clear all others. Then join the pieces with `or` instructions.","solution":{"change":[["# Your code here","lw t1, 0(t0)\n    # Bits 1 to 4\n    srli t2, t1, 7\n    andi t2, t2, 30\n    # Bits 5 to 10\n    srli t3, t1, 20\n    andi t3, t3, 0x7e0\n    or t2, t2, t3\n    # Bit 11\n    srli t3, t1, 7\n    andi t3, t3, 1\n    slli t3, t3, 11\n    or t2, t2, t3\n    # The sign\n    srai t3, t1, 31\n    slli t3, t3, 12\n    or t2, t2, t3"]],"why":"Each piece is moved to its own bits of the distance, and an `or` puts the pieces together."},"pass":"The distance is right. The page also tried the farthest branches in both directions."},"registers":["t0","t1","t2","t3"],"action":"run"}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../more-practice/" rel="prev">Previous: More practice: Count the branches</a><a href="../../large-numbers/">Next: Chapter 7: Large numbers and addresses</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

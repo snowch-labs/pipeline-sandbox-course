@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: 7.3 When the lower part is too large · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 7: Large numbers and addresses</a> <span>Lesson 3 of 5</span></p>
+<article data-lesson="large-numbers/take-away">
+<h1 aria-describedby="place">7.3 When the lower part is too large</h1>
+<div class="intro">
+<p>A number such as 5000 takes two instructions: a <code>lui</code> loads a multiple of 4096, and an <code>addi</code> adds the rest. But an <code>addi</code> can add 2047 at most.</p>
+<p>The program loads 7000, and 7000 is 4096 plus 2904. So one <code>addi</code> cannot add the rest. The assembler still needs only two instructions.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<section class="lesson-card lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="9">
+.text
+.globl _start
+_start:
+    li t0, 7000
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+<div class="lesson-predict">
+<div id="question"><p>Line 4:</p>
+<pre class="code-block" tabindex="0"><code>li t0, 7000</code></pre>
+<p class="lesson-question">Line 4 is a <code>lui</code> and one more instruction. What does <code>t0</code> hold after the <code>lui</code> has run?</p></div>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question">
+<label class="lesson-choice"><input type="radio" name="guess" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>4096</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>4953, the smallest number from which one <code>addi</code> can reach 7000</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>8192</span></label>
+</fieldset>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p class="needs-runtime">Choose Step two times, and look at <code>t0</code> after each step.</p>
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can still read what this program does.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="step-button primary" data-step-button>Step</button><button type="button" class="run-button" data-run hidden>Run</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers has-hex" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds instructions" data-instructions hidden></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-guess-feedback><strong>The register <code>t0</code> holds 8192, as in C.</strong> The <code>lui</code> loads more than 7000, and the next instruction adds -1192.</div>
+<div class="lesson-explain" data-explain>
+<figure class="intro-picture"><svg class="pic" viewBox="0 0 320 126" role="img" aria-label="A line of numbers from 0 to 8192. The lui goes from 0 to 8192. From there the addi goes back by 1192, to 7000. The number 4096 is in the middle."><path class="pic-axis" d="M16 62H276"/><path class="pic-axis" d="M20 56V68"/><path class="pic-axis" d="M145 56V68"/><path class="pic-axis" d="M234 56V68"/><path class="pic-axis" d="M270 56V68"/><text class="note" x="20" y="84" text-anchor="middle">0</text><text class="note" x="145" y="84" text-anchor="middle">4096</text><text class="note" x="280" y="67" text-anchor="start">8192</text><text class="pic-name" x="145" y="16" text-anchor="middle">lui</text><path class="pic-arrow" d="M20 54V26H270V46"/><path class="pic-head" d="M270 54l-5 -9h10z"/><path class="pic-arrow" d="M270 70V98H234V78"/><path class="pic-head" d="M234 70l-5 9h10z"/><text class="pic-name" x="222" y="103" text-anchor="end">addi -1192</text><text class="value" x="234" y="120" text-anchor="middle">7000</text></svg>
+<figcaption>The <code>lui</code> goes too far, and the <code>addi</code> goes back to 7000.</figcaption></figure>
+<p>The number in an <code>addi</code> goes from -2048 to 2047. When the lower part is larger than 2047, the number of the <code>lui</code> becomes 1 larger. Then the second instruction adds a negative number.</p>
+<p>The second instruction of line 4 has the name <code>addiw</code> when it runs. An <code>addiw</code> is an <code>addi</code> that keeps only 32 bits. For 7000 both give the same answer.</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Number</th><th scope="col"><code>lui</code></th><th scope="col"><code>addi</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">5000</th><td>1, for 4096</td><td>904</td></tr>
+<tr><th scope="row">7000</th><td>2, for 8192</td><td>-1192</td></tr>
+</tbody>
+</table></div>
+<p class="takeaway"><strong>Remember:</strong> When the lower part is larger than 2047, the <code>lui</code> loads 4096 more and the <code>addi</code> adds a negative number.</p>
+</div>
+<details class="lesson-try needs-runtime" open>
+<summary>Try a change (optional)</summary>
+<p>Change 7000 to 6143 and step through the program. Then try 6144. What does the <code>lui</code> load each time?</p>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" data-fix-section aria-label="Fix a program">
+<div data-fix-goal>
+<p>This program should add 15000 to the number in <code>t0</code> and leave the answer in <code>t2</code> at the end. The answer should be 15020 because <code>t0</code> holds 20. Instead <code>t2</code> holds 10924.</p>
+</div>
+<p class="step-how needs-runtime">Change <code>program.s</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div data-fix-source><pre class="code-block" tabindex="0"><code>.text
+.globl _start
+_start:
+    li t0, 20
+
+    # Put 15000 in t1
+    lui t1, 3
+    addi t1, t1, -1384
+    add t2, t0, t1
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-done hidden><p><strong>Lesson 7.3 done.</strong></p><a class="button primary" href="../in-memory/">Next: 7.4 Keep a very large number in memory</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"large-numbers/take-away","hex":true,"instructions":true,"fix":{"goal":["This program should add 15000 to the number in `t0` and leave the answer in `t2` at the end. The answer should be 15020 because `t0` holds 20. Instead `t2` holds 10924."],"program":".text\n.globl _start\n_start:\n    li t0, 20\n\n    # Put 15000 in t1\n    lui t1, 3\n    addi t1, t1, -1384\n    add t2, t0, t1\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","registers":["t0","t1","t2"],"expect":{"t2":15020},"again":[{"name":"other","register":"t0","from":20,"to":5000,"expect":{"t2":20000}},{"name":"negative","register":"t0","from":20,"to":-15000,"expect":{"t2":0}}],"hints":[{"phase":"registers","regs":{"t2":10924},"text":"The `lui` loads 12288, and that is less than 15000 already. Then the `addi` takes 1384 away. From which multiple of 4096 is it right to take 1384 away?"},{"phase":"registers","regs":{"t2":13692},"text":"The program adds 1384 to 12288 now, and that gives 13672. But 15000 is 2712 more, and one `addi` cannot add so much. So start above 15000 and take some away."},{"phase":"registers","regs":{"t2":17788},"text":"The `lui` loads 16384 now, and that is more than 15000. The `addi` has to take 1384 away, and not add it."},{"phase":"registers","regs":{"t2":15000},"text":"The 15000 is right, but the 20 is not added. The answer should be the sum of both numbers."},{"phase":"again","text":"The answer is right for 20 only. The page put other numbers in `t0` and the answer did not follow. Let the program add to the number in `t0` itself."}],"general":"The register `t1` should hold 15000 before the `add` runs. Load the next multiple of 4096 above 15000 and let the `addi` take away what is too much.","solution":{"change":[["lui t1, 3","lui t1, 4"]],"why":"The `lui` loads 4 times 4096, which is 16384, and 1384 less is 15000."},"pass":"The program adds 15000. The page also tried other numbers, one of them negative."},"registers":["t0"],"stepOnly":true,"action":"step","question":{"line":4,"none":{"head":"The register `t0` holds 8192, as in C.","text":"The `lui` loads more than 7000, and the next instruction adds -1192."},"choices":[{"value":"A","head":"You chose A, but `t0` holds 8192.","text":"From 4096 the next instruction would have to add 2904, and 2047 is the most that it can add. So the `lui` loads 8192, and the next instruction adds -1192."},{"value":"B","head":"You chose B, but `t0` holds 8192.","text":"A `lui` loads only multiples of 4096. So the assembler goes past 7000 to 8192, and the next instruction adds -1192."},{"value":"C","right":true,"head":"You chose C. Your guess is right.","text":"The `lui` loads more than 7000, and the next instruction adds -1192."}]}}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../lower-part/" rel="prev">Previous: 7.2 Add the lower part</a><a href="../in-memory/" rel="next">Next: 7.4 Keep a very large number in memory</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

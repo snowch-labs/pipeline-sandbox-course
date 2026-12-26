@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: How can I run RISC-V programs without a RISC-V computer? · RISC-V Assembly</title>
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/riscv.css?v=4d9dce8826d1">
+<script src="../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../app/home.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place"><a href="../">Contents</a></p>
+<h1>How can I run RISC-V programs without a RISC-V computer?</h1>
+<p class="lead">Your browser runs a program that behaves like a RISC-V computer. Real Linux runs on that computer, and your program runs on Linux.</p>
+<p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
+<figure class="how-map">
+<p class="how-you">You press Run</p>
+<div class="how-browser">
+<p class="how-label">All of this happens in your browser</p>
+<ol>
+<li><strong>The assembler reads your lines</strong><span>It turns each instruction into the number that a RISC-V processor runs.</span></li>
+</ol>
+<p class="how-pick">TinyEMU, the simulated computer, runs the instructions</p>
+<div class="how-machines">
+<div class="how-machine">
+<p class="how-name"><strong>With Linux</strong></p>
+<div class="how-part is-yours">Your program</div>
+<div class="how-part">Linux</div>
+<div class="how-part">RISC-V processor</div>
+<div class="how-part">Memory</div>
+<p class="how-text">This is a small Linux, made for RISC-V computers. Linux starts your program and prints its text. When you press Step, one instruction runs, and then your program waits.</p>
+</div>
+<div class="how-machine">
+<p class="how-name"><strong>Without Linux</strong> <span class="how-planned">Planned</span></p>
+<div class="how-part is-yours">Your program</div>
+<div class="how-part">RISC-V processor</div>
+<div class="how-row"><div class="how-part">Memory</div><div class="how-part">Timer</div><div class="how-part">Serial port</div></div>
+<p class="how-text">Your program is the first thing that runs. It sends each letter to the screen itself, and a timer can interrupt it. These chapters are optional.</p>
+</div>
+</div>
+</div>
+<p class="how-pick">Optional: a real board</p>
+<div class="how-desk">
+<p class="how-label">Outside your browser</p>
+<div class="how-machines">
+<div class="how-machine">
+<p class="how-name"><strong>Raspberry Pi Pico 2</strong> <span class="how-planned">Planned</span></p>
+<div class="how-part is-yours">Your program</div>
+<div class="how-part">Two RISC-V processors</div>
+<div class="how-row"><div class="how-part">Memory</div><div class="how-part">Light</div><div class="how-part">Button</div></div>
+<p class="how-text">Blink a light and read a button. Two optional chapters need this board, and all the others work without it.</p>
+</div>
+</div>
+</div>
+<p class="how-you">You see the output, the registers and the memory</p>
+</figure>
+<div class="how-two">
+<section><h2>What is real</h2><ul>
+<li><strong>The instructions.</strong> They do the same as in a RISC-V processor, with its registers and with memory. A register is a place in the processor that holds one number.</li>
+<li><strong>The tools.</strong> People use the same Linux and the same assembler for real RISC-V computers.</li>
+<li><strong>What Step shows.</strong> The values come from your program while it runs. No result is prepared in advance.</li>
+</ul></section>
+<section><h2>What is different</h2><ul>
+<li><strong>Speed.</strong> The simulated computer is much slower than a real one.</li>
+<li><strong>Long runs.</strong> The page stops a program that still runs after 5 seconds.</li>
+<li><strong>Extra instructions.</strong> It has no vector instructions, which work on many numbers at once.</li>
+<li><strong>Things to plug in.</strong> The simulated computer has no pins, lights or buttons, as a small board has.</li>
+</ul></section>
+</div>
+<h2>What makes this possible in a browser?</h2>
+<p>WebAssembly does. It is a form of program that every modern browser can run. TinyEMU was written for ordinary computers, and WebAssembly brings it into your browser, so you have nothing to install. WebAssembly itself is fast. The simulation takes the time, because the simulator does many steps for one instruction of your program.</p>
+<p class="how-link"><a href="https://webassembly.org/">The web page of WebAssembly</a></p>
+<h2>What is TinyEMU?</h2>
+<p>TinyEMU is an open source program that behaves like a computer. This course uses a version with some changes. The makers of TinyEMU and of the Raspberry Pi have no part in this course.</p>
+<p class="how-link"><a href="https://bellard.org/tinyemu/">The web page of TinyEMU</a></p>
+<h2>Where your work is kept</h2>
+<p>Your programs run on your own device, and the course does not send them anywhere. Your work is kept in this browser. In Settings you can export your work to a file, and save the course to use it without a connection.</p>
+<p><a class="button primary" href="../">Go to the lessons</a></p>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

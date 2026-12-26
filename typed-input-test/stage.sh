@@ -23,6 +23,8 @@ cp -r cf-settings "$site/cf-settings"
 if [ -d warm-try ]; then cp -r warm-try "$site/warm-try"; fi
 # A copy for the owner's trial of a project at the end of a part (project-try-test/copy.py).
 if [ -d project-try ]; then cp -r project-try "$site/project-try"; fi
+# A copy for the owner's trial of a lesson with the steps through the program in step 3 (step-try-test/copy.py).
+if [ -d step-try ]; then cp -r step-try "$site/step-try"; fi
 # No runtime file may ever be here: only small text files, and none that is an
 # executable, WebAssembly, gzip or tar.
 if find "$site" -type f ! -regex '.*\.\(html\|mjs\|js\|css\|json\|txt\|svg\|c\)' | grep .; then echo "Unexpected file type"; exit 1; fi

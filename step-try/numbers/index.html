@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: Chapter 2: How numbers are stored · RISC-V Assembly</title>
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../app/riscv.css?v=4d9dce8826d1">
+<script src="../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../app/home.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place"><a href="../">Contents</a></p>
+<h1>Chapter 2: How numbers are stored</h1>
+<p class="lead">A register holds 64 bits, and nothing else. Here you see how those bits stand for numbers, also for negative ones, and what happens when a number does not fit.</p>
+<p class="notice no-runtime">Programs cannot run here yet. You can read the lessons.</p>
+<ol class="lessons">
+<li data-lesson="numbers/hexadecimal"><a href="hexadecimal/"><span class="tick" aria-hidden="true"></span><span class="n">2.1</span><span class="what"><span class="name">Read a hexadecimal number</span> <span class="objective">Work out what a number like 0x2a is worth.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/negative"><a href="negative/"><span class="tick" aria-hidden="true"></span><span class="n">2.2</span><span class="what"><span class="name">See how a negative number is stored</span> <span class="objective">Find the pattern of bits that means -5.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/wrap"><a href="wrap/"><span class="tick" aria-hidden="true"></span><span class="n">2.3</span><span class="what"><span class="name">Add past the largest number</span> <span class="objective">See what is left when a sum needs more than 64 bits.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/carry"><a href="carry/"><span class="tick" aria-hidden="true"></span><span class="n">2.4</span><span class="what"><span class="name">Notice that a sum did not fit</span> <span class="objective">Let the program find out that a count wrapped.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/words"><a href="words/"><span class="tick" aria-hidden="true"></span><span class="n">2.5</span><span class="what"><span class="name">Add numbers of 32 bits</span> <span class="objective">See what fills the other half of the register.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/test-bit"><a href="test-bit/"><span class="tick" aria-hidden="true"></span><span class="n">2.6</span><span class="what"><span class="name">Look at one bit, and switch one on</span> <span class="objective">Pick one bit out of a number.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/flip-bit"><a href="flip-bit/"><span class="tick" aria-hidden="true"></span><span class="n">2.7</span><span class="what"><span class="name">Flip a bit, and switch one off</span> <span class="objective">Change one bit and keep the other 63.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/shift"><a href="shift/"><span class="tick" aria-hidden="true"></span><span class="n">2.8</span><span class="what"><span class="name">Move the bits, and divide</span> <span class="objective">See what a shift does to a negative number.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/compare"><a href="compare/"><span class="tick" aria-hidden="true"></span><span class="n">2.9</span><span class="what"><span class="name">Compare signed and unsigned numbers</span> <span class="objective">Choose how a comparison reads the bits.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/overflow"><a href="overflow/"><span class="tick" aria-hidden="true"></span><span class="n">2.10</span><span class="what"><span class="name">Notice that a signed sum did not fit</span> <span class="objective">Go past the largest signed number.</span></span><span class="state" data-state></span></a></li>
+<li data-lesson="numbers/task"><a href="task/"><span class="tick" aria-hidden="true"></span><span class="n">Task</span><span class="what"><span class="name">Ask about any bit</span> <span class="objective">Write the lines that look at one bit.</span></span><span class="state" data-state></span></a></li>
+</ol>
+<ul class="extras">
+<li><a href="more-practice/">More practice: Is the day possible?</a> <span class="objective">Optional. Compare with a number in the line.</span></li>
+</ul>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

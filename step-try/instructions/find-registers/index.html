@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: 6.3 Find the registers in the number · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 6: Instructions as numbers</a> <span>Lesson 3 of 6</span></p>
+<article data-lesson="instructions/find-registers">
+<h1 aria-describedby="place">6.3 Find the registers in the number</h1>
+<div class="intro">
+<p>The number of an instruction has to say which registers to use. Each register has a number of its own, from 0 to 31. The registers <code>t0</code> to <code>t2</code> have the numbers 5 to 7. The registers <code>t3</code> to <code>t6</code> have the numbers 28 to 31.</p>
+<p>Line 4 has the instruction from line 3 as a number, and your program can load that number.</p>
+<figure class="intro-picture"><svg class="pic" viewBox="0 0 320 79" role="img" aria-label="The 32 bits of the instruction in a row, bit 31 on the left and bit 0 on the right. The five bits 7 to 11 are marked."><rect class="box" x="2" y="28" width="316" height="28"/><rect class="box is-marked" x="199.5" y="28" width="49.375" height="28"/><path class="pic-line" d="M11.875 28V56"/><path class="pic-line" d="M21.75 28V56"/><path class="pic-line" d="M31.625 28V56"/><path class="pic-line" d="M41.5 28V56"/><path class="pic-line" d="M51.375 28V56"/><path class="pic-line" d="M61.25 28V56"/><path class="pic-line" d="M71.125 28V56"/><path class="pic-line" d="M81 28V56"/><path class="pic-line" d="M90.875 28V56"/><path class="pic-line" d="M100.75 28V56"/><path class="pic-line" d="M110.625 28V56"/><path class="pic-line" d="M120.5 28V56"/><path class="pic-line" d="M130.375 28V56"/><path class="pic-line" d="M140.25 28V56"/><path class="pic-line" d="M150.125 28V56"/><path class="pic-line" d="M160 28V56"/><path class="pic-line" d="M169.875 28V56"/><path class="pic-line" d="M179.75 28V56"/><path class="pic-line" d="M189.625 28V56"/><path class="pic-line" d="M199.5 28V56"/><path class="pic-line" d="M209.375 28V56"/><path class="pic-line" d="M219.25 28V56"/><path class="pic-line" d="M229.125 28V56"/><path class="pic-line" d="M239 28V56"/><path class="pic-line" d="M248.875 28V56"/><path class="pic-line" d="M258.75 28V56"/><path class="pic-line" d="M268.625 28V56"/><path class="pic-line" d="M278.5 28V56"/><path class="pic-line" d="M288.375 28V56"/><path class="pic-line" d="M298.25 28V56"/><path class="pic-line" d="M308.125 28V56"/><text class="note" x="224.1875" y="19" text-anchor="middle">bits 7 to 11</text><text class="note" x="2" y="73" text-anchor="start">bit 31</text><text class="note" x="318" y="73" text-anchor="end">bit 0</text></svg>
+<figcaption>Lines 11 and 12 cut out the five marked bits.</figcaption></figure>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<section class="lesson-card lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="17">
+.data
+code:
+    # add t3, t0, t1
+    .word 0x00628e33
+
+.text
+.globl _start
+_start:
+    la t0, code
+    lwu t1, 0(t0)
+    srli t2, t1, 7
+    andi t2, t2, 31
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+<div class="lesson-predict">
+<div id="question"><p>Line 12:</p>
+<pre class="code-block" tabindex="0"><code>andi t2, t2, 31</code></pre>
+<p class="lesson-question">The instruction puts its sum in the register <code>t3</code> here. What does <code>t2</code> hold when line 12 has run?</p></div>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question">
+<label class="lesson-choice"><input type="radio" name="guess" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>3</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>28</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>The sum</span></label>
+</fieldset>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p class="needs-runtime">Choose Step four times. Compare <code>t1</code> with <code>t2</code> after line 11, and again after line 12.</p>
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can still read what this program does.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="step-button primary" data-step-button>Step</button><button type="button" class="run-button" data-run>Run</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers has-hex has-addresses" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds memory" data-memory hidden></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-guess-feedback><strong>The register <code>t2</code> holds 28, as in B.</strong> The 5 bits hold the number of a register, and <code>t3</code> has the number 28.</div>
+<div class="lesson-explain" data-explain>
+<p>An <code>add</code> always keeps its registers at the same places. Bit 0 is the rightmost bit.</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Bits</th><th scope="col">What they say</th><th scope="col">Here</th></tr></thead>
+<tbody>
+<tr><th scope="row">15 to 19</th><td>first register</td><td>5, <code>t0</code></td></tr>
+<tr><th scope="row">7 to 11</th><td>where the sum goes</td><td>28, <code>t3</code></td></tr>
+</tbody>
+</table></div>
+<p>The 5 bits of the second register stand just to the left of the first register.</p>
+<p>Line 11 moved bit 7 to the right end. Line 12 kept 5 bits and cleared all the others, because 31 is 11111 in binary.</p>
+<p>With 5 bits you can count from 0 to 31, and that is enough for every register. The other bits of the number say that this is an <code>add</code> instruction.</p>
+<p class="takeaway"><strong>Remember:</strong> An instruction names a register with 5 bits, always at the same place.</p>
+</div>
+<details class="lesson-try needs-runtime" open>
+<summary>Try a change (optional)</summary>
+<p>Change the number on line 4 to 0x00628fb3. In which register does the sum go now? Decide first, then run the program.</p>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" data-fix-section aria-label="Fix a program">
+<div data-fix-goal>
+<p>Which is the second register that the <code>add</code> reads? On line 3 the second register is <code>t1</code> and its number is 6. So <code>t2</code> should hold 6 at the end, but <code>t2</code> holds 5.</p>
+</div>
+<p class="step-how needs-runtime">Change <code>program.s</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div data-fix-source><pre class="code-block" tabindex="0"><code>.data
+code:
+    # add t3, t0, t1
+    .word 0x00628e33
+
+.text
+.globl _start
+_start:
+    la t1, code
+    lwu t2, 0(t1)
+    srli t2, t2, 15
+    andi t2, t2, 31
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-done hidden><p><strong>Lesson 6.3 done.</strong></p><a class="button primary" href="../number-inside/">Next: 6.4 Find the number inside</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"instructions/find-registers","hex":true,"whole":true,"memory":{"code":"instructions"},"fix":{"goal":["Which is the second register that the `add` reads? On line 3 the second register is `t1` and its number is 6. So `t2` should hold 6 at the end, but `t2` holds 5."],"program":".data\ncode:\n    # add t3, t0, t1\n    .word 0x00628e33\n\n.text\n.globl _start\n_start:\n    la t1, code\n    lwu t2, 0(t1)\n    srli t2, t2, 15\n    andi t2, t2, 31\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","registers":["t1","t2"],"expect":{"t2":6},"again":[{"name":"high","set":{"code":{"words":[32834867]}},"expect":{"t2":31}},{"name":"sub","set":{"code":{"words":[1080198067]}},"expect":{"t2":6}},{"name":"mul","set":{"code":{"words":[40013363]}},"expect":{"t2":6}},{"name":"moved","address":262144,"expect":{"t2":6}}],"hints":[{"phase":"crash","text":"The program used an address where it has no memory. Look at the register in brackets. Does that register hold the address of the instruction when the line runs?"},{"phase":"registers","regs":{"t2":5},"text":"The 5 is the number of `t0` and that is the first register. The 5 bits of the first register begin at bit 15, and the 5 bits of the second register come just after. At which bit does the second register begin?"},{"phase":"registers","regs":{"t2":28},"text":"The 28 is the number of `t3` and there the sum goes. The 5 bits of the second register stand further left."},{"phase":"registers","regs":{"t2":197},"text":"The program did not cut off the bits further left. The `andi` keeps 5 bits only."},{"phase":"registers","regs":{"t2":6458931},"text":"Now `t2` holds the whole number. Move the bits that you need to the right end, and clear the others."},{"phase":"again","source":"^(?![^]*\\bcode\\s*:)","text":"The page puts other instructions at `code` to check your program, and that name is gone. Put the name back in front of the number."},{"phase":"again","fails":["mul","sub"],"text":"Nearly. The page also tried a `sub` and a `mul` here, and both numbers have a 1 further left. Keep exactly the 5 bits of the register."},{"phase":"again","fails":["mul"],"text":"Nearly. The page also tried a `mul` here, and its number has a 1 just to the left of the register. Keep exactly 5 bits."},{"phase":"again","fails":["moved"],"text":"Nearly. The page moved the program to another part of memory, and then the address was wrong. Let `la` find the address, and do not type the address yourself."},{"phase":"again","text":"The 6 is right for this instruction, but not for every instruction that the page tried. Does your program load the number from `code` and keep the 5 bits from bit 20 on?"}],"general":"Load the number, and move the bits of the second register to the right end. Then keep 5 bits and clear all the others.","solution":{"change":[["srli t2, t2, 15","srli t2, t2, 20"]],"why":"The 5 bits of the second register begin at bit 20."},"pass":"Your program finds the second register. The page also tried a register with a high number, and a `sub` and a `mul` instruction."},"registers":["t0","t1","t2"],"action":"step","question":{"line":12,"none":{"head":"The register `t2` holds 28, as in B.","text":"The 5 bits hold the number of a register, and `t3` has the number 28."},"choices":[{"value":"A","head":"You chose A, but `t2` holds 28.","text":"The names with a t are for people. For the processor the registers have the numbers 0 to 31, and `t3` has the number 28."},{"value":"B","right":true,"head":"You chose B. Your guess is right.","text":"The 5 bits hold the number of a register, and `t3` has the number 28."},{"value":"C","head":"You chose C, but `t2` holds 28.","text":"The `add` on line 3 did not run here. Its number says only which registers to use, and `t3` has the number 28."}]}}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../short-forms/" rel="prev">Previous: 6.2 See what a short form stands for</a><a href="../number-inside/" rel="next">Next: 6.4 Find the number inside</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

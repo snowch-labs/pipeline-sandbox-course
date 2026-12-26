@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: 5.6 Stop at the end of the room · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 5: Text and bytes</a> <span>Lesson 6 of 7</span></p>
+<article data-lesson="text/room">
+<h1 aria-describedby="place">5.6 Stop at the end of the room</h1>
+<div class="intro">
+<p>This program copies a text, byte by byte, until it has copied the 0. Line 3 keeps 4 bytes free for the copy, and all four hold 0 at first. After those 4 bytes, line 4 puts a price in memory.</p>
+<figure class="intro-picture"><svg class="pic" viewBox="0 0 320 82" role="img" aria-label="Four bytes with the name room hold 0 each. Straight after them stands the price, 45."><text class="pic-name" x="10" y="18" text-anchor="start">room</text><text class="pic-name" x="154" y="18" text-anchor="start">price</text><rect class="box" x="10" y="26" width="36" height="32"/><text class="value" x="28" y="47" text-anchor="middle">0</text><rect class="box" x="46" y="26" width="36" height="32"/><text class="value" x="64" y="47" text-anchor="middle">0</text><rect class="box" x="82" y="26" width="36" height="32"/><text class="value" x="100" y="47" text-anchor="middle">0</text><rect class="box" x="118" y="26" width="36" height="32"/><text class="value" x="136" y="47" text-anchor="middle">0</text><rect class="box" x="154" y="26" width="156" height="32"/><text class="value" x="232" y="47" text-anchor="middle">45</text><text class="note" x="82" y="76" text-anchor="middle">4 bytes</text><text class="note" x="232" y="76" text-anchor="middle">8 bytes</text></svg>
+<figcaption>Each small box is one byte. The price takes 8 bytes.</figcaption></figure>
+<p>The text on line 2 has 5 letters and the 0, so it takes 6 bytes. A name such as <code>text</code> may stand on the same line as what it names.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<section class="lesson-card lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="20">
+.data
+text: .asciz &quot;Hello&quot;
+room: .zero 4
+price: .dword 45
+
+.text
+.globl _start
+_start:
+    la t0, text
+    la t1, room
+loop:
+    lbu t2, 0(t0)
+    sb t2, 0(t1)
+    addi t0, t0, 1
+    addi t1, t1, 1
+    bne t2, x0, loop
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+<div class="lesson-predict">
+<div id="question"><p>Line 13:</p>
+<pre class="code-block" tabindex="0"><code>sb t2, 0(t1)</code></pre>
+<p class="lesson-question">Four bytes fit in the room. What does memory hold at <code>price</code> when the program ends?</p></div>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question">
+<label class="lesson-choice"><input type="radio" name="guess" value="A" autocomplete="off"><span class="lesson-letter">A</span><span>Still 45</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="B" autocomplete="off"><span class="lesson-letter">B</span><span>Another number</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="C" autocomplete="off"><span class="lesson-letter">C</span><span>Nothing, because the program breaks off first</span></label>
+</fieldset>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p class="needs-runtime">Choose Step until line 12 is next. Then choose Next round until the program ends. Watch the price in the Memory table.</p>
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can still read what this program does.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="step-button primary" data-step-button>Step</button><button type="button" class="run-button" data-run>Run</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers has-addresses" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds memory" data-memory hidden></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-guess-feedback><strong>The price has changed, as in B.</strong> Nothing in memory marks where the room ends. The last letter and the 0 went over the price, and the price is 111 now.</div>
+<div class="lesson-explain" data-explain>
+<p>The room took the first 4 letters. The fifth letter is an o, and its number is 111. That byte went to the next address, and there the price begins.</p>
+<p>The names <code>room</code> and <code>price</code> are for people and for the assembler. The processor only gets an address, and stores where the address says.</p>
+<p>In real programs this fault is called a buffer overflow. Many attacks on computers began with a text that was too long for its room.</p>
+<p>So a loop that copies a text needs two reasons to stop: the 0 of the text, and the end of the room.</p>
+<p class="takeaway"><strong>Remember:</strong> Nothing stops a store at the end of a room. The program itself has to count the bytes that are left.</p>
+</div>
+<details class="lesson-try needs-runtime" open>
+<summary>Try a change (optional)</summary>
+<p>Make the room large enough on line 3, so that the price stays 45. How many bytes does the room need? Decide first, then run the program.</p>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" data-fix-section aria-label="Fix a program">
+<div data-fix-goal>
+<p>This program counts the bytes that are left, and cuts a name that is too long. The room has 6 bytes, so at the end it should hold Barce and a 0. The price should still be 45. But the price is 0 at the end.</p>
+</div>
+<p class="step-how needs-runtime">Change <code>program.s</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div data-fix-source><pre class="code-block" tabindex="0"><code>.data
+city: .asciz &quot;Barcelona&quot;
+room: .zero 6
+price: .dword 45
+
+.text
+.globl _start
+_start:
+    la t0, city
+    la t1, room
+    li t2, 6
+loop:
+    lbu t3, 0(t0)
+    beq t3, x0, done
+    sb t3, 0(t1)
+    addi t0, t0, 1
+    addi t1, t1, 1
+    addi t2, t2, -1
+    bne t2, x0, loop
+done:
+    # The 0 after the copy
+    sb x0, 0(t1)
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-done hidden><p><strong>Lesson 5.6 done.</strong></p><a class="button primary" href="../past-end/">Next: 5.7 Leave the memory of the program</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"text/room","whole":true,"memory":{"text":false,"city":false,"room":"letters","price":"numbers"},"fix":{"goal":["This program counts the bytes that are left, and cuts a name that is too long. The room has 6 bytes, so at the end it should hold Barce and a 0. The price should still be 45. But the price is 0 at the end."],"program":".data\ncity: .asciz \"Barcelona\"\nroom: .zero 6\nprice: .dword 45\n\n.text\n.globl _start\n_start:\n    la t0, city\n    la t1, room\n    li t2, 6\nloop:\n    lbu t3, 0(t0)\n    beq t3, x0, done\n    sb t3, 0(t1)\n    addi t0, t0, 1\n    addi t1, t1, 1\n    addi t2, t2, -1\n    bne t2, x0, loop\ndone:\n    # The 0 after the copy\n    sb x0, 0(t1)\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","registers":["t0","t1","t2","t3"],"expect":{"memory":{"room":"Barce","price":[45]}},"again":[{"name":"short","set":{"city":"Oslo"},"expect":{"memory":{"room":"Oslo","price":[45]}}},{"name":"exact","set":{"city":"Paris"},"expect":{"memory":{"room":"Paris","price":[45]}}},{"name":"long","set":{"city":"Valencia"},"expect":{"memory":{"room":"Valen","price":[45]}}},{"name":"price","set":{"price":[7300]},"expect":{"memory":{"room":"Barce","price":[7300]}}},{"name":"moved","address":262144,"expect":{"memory":{"room":"Barce","price":[45]}}}],"hints":[{"phase":"endless","text":"The loop never ends. The count in `t2` has to go down by 1 in each round, and the last branch has to stop jumping back when `t2` is 0."},{"phase":"crash","text":"The program used an address where it has no memory. The loop has to leave at the 0 of the text, and also when no byte of the room is left."},{"phase":"memory","source":"^(?=[^]*\\broom\\s*:)(?![^]*\\broom\\s*:\\s*\\.zero\\s+6\\b)","text":"The room should stay as it was, with `.zero` and a 6. Change what the loop does, so that the copy fits."},{"phase":"memory","holds":{"room":{"bytes":[66,97,114,99,101,108]},"price":[0]},"text":"The loop copies 6 letters, and they fill the room. Then the last `sb` stores the 0 one byte further on, and that byte belongs to the price. How many letters may the loop copy?"},{"phase":"memory","holds":{"room":{"bytes":[66,97,114,99,101,108]},"price":[45]},"text":"The price is right now, but the room holds 6 letters and no 0. A program that reads this text would not find its end. How many letters may the loop copy?"},{"phase":"memory","holds":{"room":{"bytes":[66,97,114,99,101,108]}},"text":"The room is full of letters, and the price has changed too. How many letters may the loop copy, so that the 0 also fits in the room?"},{"phase":"memory","holds":{"room":"Barc"},"text":"The copy is one letter shorter than it could be. Six bytes are enough for 5 letters and the 0."},{"phase":"memory","holds":{"room":"Barce"},"text":"The room is right now, but the price has changed. Which line stores a byte after the end of the room?"},{"phase":"again","source":"^(?=[^]*\\broom\\s*:)(?![^]*\\broom\\s*:\\s*\\.zero\\s+6\\b)","text":"The room should stay as it was, with `.zero` and a 6. Change what the loop does, so that the copy fits."},{"phase":"again","fails":["long"],"text":"Nearly. The page also tried the name Valencia, which is too long for the room, and the copy or the price was wrong. How many letters may the loop copy?"},{"phase":"again","fails":["short","exact"],"text":"Nearly. The page also tried the names Oslo and Paris, which fit in the room. The room should then hold the whole name and a 0. Where does your program store the 0?"},{"phase":"again","fails":["short"],"text":"Nearly. The page also tried the name Oslo, which is shorter than the room. The copy should then end at the 0 of the text."},{"phase":"again","fails":["moved"],"text":"Nearly. The page moved the program to another part of memory, and then the address was wrong. Let `la` find the address, and do not type the address yourself."},{"phase":"again","text":"Memory is right for Barcelona, but not for every name and every price that the page tried. Does the loop copy the letters from memory and leave at the 0 of the name? Does the price stay as it was?"}],"general":"The room has 6 bytes, and one of them is for the 0 at the end. So the loop may copy 5 letters. The price should not change.","solution":{"change":[["li t2, 6","li t2, 5"]],"why":"One of the 6 bytes is for the 0 at the end, so only 5 letters may be copied."},"pass":"A name that is too long is cut now, and the price stays. The page also tried short names, and another one that is too long."},"registers":["t0","t1","t2"],"action":"step","question":{"line":13,"until":"end","none":{"head":"The price has changed, as in B.","text":"Nothing in memory marks where the room ends. The last letter and the 0 went over the price, and the price is 111 now."},"choices":[{"value":"A","head":"You chose A, but the price is 111 now.","text":"Nothing in memory marks where the room ends. The loop stops only at the 0 of the text. So the last letter and the 0 went over the price."},{"value":"B","right":true,"head":"You chose B. Your guess is right.","text":"Nothing in memory marks where the room ends. The last letter and the 0 went over the price, and the price is 111 now."},{"value":"C","head":"You chose C, but the program ran to its end.","text":"The price belongs to the program too, so the system does not mind a store there. The last letter and the 0 went over the price, and the price is 111 now."}]}}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../change-letter/" rel="prev">Previous: 5.5 Change one letter</a><a href="../past-end/" rel="next">Next: 5.7 Leave the memory of the program</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>

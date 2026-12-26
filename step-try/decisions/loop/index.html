@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Copy: 3.2 Repeat with a loop · RISC-V Assembly</title>
+<link rel="icon" href="../../app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../app/shell/app-status.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/code-runner.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/manuals.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/runtime-recovery.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/course-parts.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/shell/calculator.css?v=4d9dce8826d1">
+<link rel="stylesheet" href="../../app/riscv.css?v=4d9dce8826d1">
+<script src="../../app/theme.js?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/header.mjs?v=4d9dce8826d1"></script>
+<script type="module" src="../../app/lesson.mjs?v=4d9dce8826d1"></script>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+<a class="brand" href="../../"><span aria-hidden="true">RV</span> <span>RISC-V Assembly</span></a>
+<div class="header-actions"></div>
+</header>
+<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. <a href="https://snowch-labs.github.io/riscv-assembly-lab/">Open RISC-V Assembly</a></p>
+<main id="main" tabindex="-1">
+<p class="place" id="place"><a href="../">Chapter 3: Decisions and loops</a> <span>Lesson 2 of 5</span></p>
+<article data-lesson="decisions/loop">
+<h1 aria-describedby="place">3.2 Repeat with a loop</h1>
+<div class="intro">
+<p>A jump can also go back to an earlier line. Then the lines between run again. Lines that repeat are called a loop, and a branch decides when to leave the loop.</p>
+<p>This program adds every number from 1 up to the number that <code>t0</code> holds. While the program runs, <code>t1</code> holds the next number and <code>t2</code> the total so far.</p>
+</div>
+<div class="lesson-form is-steps">
+<ol class="steps">
+<li class="step" data-step="read">
+<h2 class="step-title" id="step-1">Read the program and guess</h2>
+<div class="step-body">
+<section class="lesson-card lesson-code" aria-label="Program">
+<div class="bar"><label for="program">program.s</label><button type="button" class="reset-button" data-reset hidden>Reset</button></div>
+<div class="editor"><div class="marks" aria-hidden="true"><div class="marker" data-marker hidden>
+</div></div><pre class="numbers" data-numbers aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18</pre>
+<textarea id="program" data-code wrap="off" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" rows="18">
+.text
+.globl _start
+_start:
+    li t0, 3
+    li t1, 1
+    li t2, 0
+
+loop:
+    blt t0, t1, done
+    add t2, t2, t1
+    addi t1, t1, 1
+    j loop
+
+done:
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</textarea></div>
+<p class="edit-note" data-storage role="status"></p>
+</section>
+<div class="lesson-predict">
+<div id="question"><p>Line 9:</p>
+<pre class="code-block" tabindex="0"><code>blt t0, t1, done</code></pre>
+<p class="lesson-question">Line 9 decides when to leave the loop. What is in <code>t2</code> when the program ends?</p></div>
+<fieldset class="lesson-choices" data-choices aria-labelledby="question">
+<label class="lesson-choice"><input type="radio" name="guess" value="3" autocomplete="off"><span>3</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="6" autocomplete="off"><span>6</span></label>
+<label class="lesson-choice"><input type="radio" name="guess" value="10" autocomplete="off"><span>10</span></label>
+</fieldset>
+</div>
+</div>
+</li>
+<li class="step" data-step="run">
+<h2 class="step-title" id="step-2">Run the program</h2>
+<div class="step-body">
+<p class="needs-runtime">Choose Next round. Then choose Step until line 9 is next again. After that, choose Next round until the program ends. Look at <code>t1</code> and <code>t2</code> each time.</p>
+<section class="lesson-card lesson-run" aria-label="Run">
+<p class="no-runtime">Programs cannot run here yet. The part that runs programs is still being made. You can still read what this program does.</p>
+<div class="needs-runtime">
+<div class="controls"><button type="button" class="step-button primary" data-step-button>Step</button><button type="button" class="run-button" data-run>Run</button><button type="button" data-round hidden>Next round</button><button type="button" data-restart hidden>Start again</button><button type="button" data-leave hidden>Leave the loop</button><button type="button" data-stop hidden>Stop</button><a class="source-link" href="#source-and-licences" data-source-link>Source and licences</a></div>
+<p class="run-status" data-status role="status">Not run yet.</p>
+<div class="lesson-problem" data-problem hidden></div>
+<div data-registers-box><h3 id="registers-title">Registers</h3>
+<dl class="registers" data-registers aria-labelledby="registers-title"></dl>
+<p class="small" data-others hidden></p></div>
+<div class="rounds each-round" data-rounds hidden></div>
+<div data-output-box hidden><h3 id="output-title">Output</h3>
+<pre class="output" data-output tabindex="0" aria-labelledby="output-title"></pre></div>
+</div>
+</section>
+</div>
+</li>
+<li class="step" data-step="why">
+<h2 class="step-title" id="step-3">What happened</h2>
+<div class="step-body">
+<div class="lesson-feedback" data-guess-feedback><strong>The total is 6.</strong> The loop adds 1, 2 and 3. The branch leaves the loop when <code>t1</code> holds 4, because 3 is less than 4.</div>
+<div class="lesson-explain" data-explain>
+<p>Line 9 ran four times. The table below shows your rounds again, and it also says what line 9 did each time:</p>
+<div class="table-box"><table>
+<thead><tr><th scope="col">Round</th><th scope="col"><code>t1</code></th><th scope="col"><code>t2</code></th><th scope="col">Line 9</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>1</td><td>0</td><td>goes on</td></tr>
+<tr><th scope="row">2</th><td>2</td><td>1</td><td>goes on</td></tr>
+<tr><th scope="row">3</th><td>3</td><td>3</td><td>goes on</td></tr>
+<tr><th scope="row">4</th><td>4</td><td>6</td><td>leaves the loop</td></tr>
+</tbody>
+</table></div>
+<p>Most loops have these parts: numbers to begin with, a test, the work, a step to the next number, and a jump back.</p>
+<p>The test can also stand at the end of the loop. Then one branch is both the test and the jump back: it jumps back as long as there is more to do. Such a loop always runs at least once.</p>
+<p class="takeaway"><strong>Remember:</strong> To check a loop, look at its last time round. Does the loop stop too early, or too late?</p>
+</div>
+<details class="lesson-try needs-runtime" open>
+<summary>Try a change (optional)</summary>
+<p>Change the 3 on line 4 to 100 and choose Next round a few times. Then you can leave the loop in one go. How many rounds had begun?</p>
+<p>Now change the number on line 4 to 0. How many times does line 10 run then?</p>
+</details>
+</div>
+</li>
+<li class="step" data-step="fix">
+<h2 class="step-title" id="step-4">Fix a program and check it</h2>
+<div class="step-body">
+<section class="lesson-fix" data-fix-section aria-label="Fix a program">
+<div data-fix-goal>
+<p>This program starts with 1 in <code>t2</code> and should make that number twice as large as many times as <code>t0</code> says. For 5 times the answer should be 32, but the program gives 64. The number in <code>t0</code> is always at least 1.</p>
+</div>
+<p class="step-how needs-runtime">Change <code>program.s</code> and then choose Run and check.</p>
+<p class="look-up" data-look-up>Need to look something up? <button type="button" class="lesson-quiet" data-open-manuals>Open Manuals</button></p>
+<div data-fix-source><pre class="code-block" tabindex="0"><code>.text
+.globl _start
+_start:
+    li t0, 5
+    li t2, 1
+
+loop:
+    add t2, t2, t2
+    addi t0, t0, -1
+    bge t0, x0, loop
+
+    # End the program
+    li a0, 0
+    li a7, 93
+    ecall
+</code></pre></div>
+<div class="lesson-feedback" data-fix-feedback role="status" hidden></div>
+</section>
+<div class="lesson-done" data-done hidden><p><strong>Lesson 3.2 done.</strong></p><a class="button primary" href="../jump/">Next: 3.3 Jump, and come back</a></div>
+</div>
+</li>
+</ol>
+<p class="visually-hidden" data-announce role="status"></p>
+</div>
+<p class="lesson-again needs-runtime"><a class="to-playground" href="../../playground/" data-to-playground>Open in playground</a> <span class="small">with the program as you have it now. The program on this page does not change.</span></p>
+<script type="application/json" data-lesson-data>{"key":"decisions/loop","fix":{"goal":["This program starts with 1 in `t2` and should make that number twice as large as many times as `t0` says. For 5 times the answer should be 32, but the program gives 64. The number in `t0` is always at least 1."],"program":".text\n.globl _start\n_start:\n    li t0, 5\n    li t2, 1\n\nloop:\n    add t2, t2, t2\n    addi t0, t0, -1\n    bge t0, x0, loop\n\n    # End the program\n    li a0, 0\n    li a7, 93\n    ecall\n","registers":["t0","t2"],"expect":{"t2":32},"again":[{"name":"one","register":"t0","from":5,"to":1,"expect":{"t2":2}},{"name":"three","register":"t0","from":5,"to":3,"expect":{"t2":8}}],"hints":[{"phase":"registers","regs":{"t2":0},"text":"Twice 0 is still 0. The number in `t2` has to start with 1, as it did before."},{"phase":"endless","text":"The program goes round for ever. The number in `t0` has to go down each time. When no rounds are left to do, the branch has to stop jumping back."},{"phase":"registers","regs":{"t2":64},"text":"The loop ran once too often. The branch jumped back once more when `t0` was already 0. What should the branch ask, so that it stops then?"},{"phase":"registers","regs":{"t2":16},"text":"The loop ran one time too few. The loop ended while `t0` was still 1, so one round was left. What should the branch ask?"},{"phase":"registers","regs":{"t2":2},"text":"The loop ran only once. After that round `t0` holds 4 and the branch did not jump back. What does the branch ask now?"},{"phase":"again","source":"\\bli\\s+t0\\s*,(?!\\s*5\\b)","text":"You changed how many times the loop should run. Leave the 5, and mend the loop."},{"phase":"again","text":"The answer 32 is right for 5 times only. The page put other numbers in `t0` and the answer did not follow. Let the loop count the rounds."}],"general":"Step through the loop and count the rounds. The loop should run as many times as `t0` says at the beginning.","solution":{"change":[["bge t0, x0","bne t0, x0"]],"why":"The branch now jumps back only while `t0` is not 0, so the loop stops when no round is left."},"pass":"The loop now stops when nothing is left to do. The page also tried 1 and 3 times."},"registers":["t0","t1","t2"],"action":"step","question":{"line":9,"until":"end","none":{"head":"The total is 6.","text":"The loop adds 1, 2 and 3. The branch leaves the loop when `t1` holds 4, because 3 is less than 4."},"choices":[{"value":"3","head":"You chose 3, but the total is 6.","text":"When `t1` holds 3 the branch asks if 3 is less than 3. The answer is no. So the loop goes round once more and adds the 3."},{"value":"6","right":true,"head":"You chose 6. Your guess is right.","text":"The loop adds 1, 2 and 3. The branch leaves the loop when `t1` holds 4, because 3 is less than 4."},{"value":"10","head":"You chose 10, but the total is 6.","text":"When `t1` holds 4 the branch jumps before line 10 can add the 4. So the loop adds only 1, 2 and 3."}]}}</script>
+</article>
+<nav class="pager" aria-label="Lessons"><a href="../branch/" rel="prev">Previous: 3.1 Choose what runs next</a><a href="../jump/" rel="next">Next: 3.3 Jump, and come back</a></nav>
+</main>
+<footer>
+<details class="source-details">
+<summary><h2 id="source-title">Source and licences</h2></summary>
+<section id="source-and-licences" tabindex="-1" aria-labelledby="source-title">
+<p>Use trusted code only. Keep secrets out of the guest, the small computer that runs your programs here.</p>
+<div class="runtime-sources" data-runtime="runtime-riscv-v0.1.0-rc.2">
+<p>Your programs run in runtime-riscv v0.1.0-rc.2: an emulator with Linux and an assembler.</p>
+<p class="source-links"><a href="https://snowch-labs.github.io/runtime-riscv/v0.1.0-rc.2/index.html">Runtime notices, licences and build instructions</a></p>
+<p>Complete corresponding source for exactly this version:</p>
+<ul class="source-files">
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/runtime-riscv-source.tar.gz">runtime-riscv-source.tar.gz</a>, 289,505 bytes (290 KB). SHA-256 <code>2f682ea124e4db8b96fe1478968c1a427dcfdfadd85c9feefebdabe646e57f8d</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/BUILD.md">BUILD.md</a>, 11,052 bytes (11 KB). SHA-256 <code>b42bf0584df4a606401affca4d2db5fd9dbf711057d39ee52e1062e05f47f14c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-objects.txt">gcc-objects.txt</a>, 2,373 bytes (2.4 KB). SHA-256 <code>db68084987722065d03ef796e01ff27b5b50c7c5b8cf9c165185cc8ebfff237a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/tinyemu-2019-12-21.tar.gz">tinyemu-2019-12-21.tar.gz</a>, 250,826 bytes (251 KB). SHA-256 <code>be8351f2121819b3172fcedce5cb1826fa12c87da1b7ed98f269d3e802a05555</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/linux-6.18.70.tar.xz">linux-6.18.70.tar.xz</a>, 155,618,100 bytes (156 MB). SHA-256 <code>92226180b2aebb92a50e71842f84d94d032ac5bbca38adbb9fd975ddeba4c31c</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/busybox-1.36.1.tar.bz2">busybox-1.36.1.tar.bz2</a>, 2,525,473 bytes (2.5 MB). SHA-256 <code>b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/binutils-2.42.tar.xz">binutils-2.42.tar.xz</a>, 27,567,160 bytes (28 MB). SHA-256 <code>f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/musl-1.2.4.tar.gz">musl-1.2.4.tar.gz</a>, 1,063,758 bytes (1.1 MB). SHA-256 <code>7a35eae33d5372a7c0da1188de798726f68825513b7ae3ebe97aaaa52114f039</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13.3.0.tar.xz">gcc-13.3.0.tar.xz</a>, 87,909,952 bytes (88 MB). SHA-256 <code>0845e9621c9543a13f484e94584a49ffc0129970e9914624235fc1d061a0c083</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz">gcc-13_13.3.0-6ubuntu2.24.04.2.debian.tar.xz</a>, 646,848 bytes (647 KB). SHA-256 <code>462b17f6abc53ae532da3c363272a7f769a074104e20d65e6359f69e9dba3ca5</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13_13.3.0-6ubuntu2.24.04.2.dsc">gcc-13_13.3.0-6ubuntu2.24.04.2.dsc</a>, 39,535 bytes (40 KB). SHA-256 <code>ecb2742f6afe4629ea8302c7d7def886c43104bd452005b612cd141cba9096c4</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.tar.xz">gcc-13-cross_14ubuntu4.5.tar.xz</a>, 44,328 bytes (44 KB). SHA-256 <code>9b70508592e30ef4bbba9f44e18f0f07c5868bf379300b57c8162534a7fb906a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/gcc-13-cross_14ubuntu4.5.dsc">gcc-13-cross_14ubuntu4.5.dsc</a>, 42,331 bytes (42 KB). SHA-256 <code>b562ce09d9bc7e1385279d42fe854ce4efdc0bb0cdbaec18f73107e0cc526909</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig.tar.xz">emscripten_3.1.6.dfsg.orig.tar.xz</a>, 18,290,380 bytes (18 MB). SHA-256 <code>0a91953cc63b118b9553649de48a2d0731e668690b1f5f0189468fe892fa2c1a</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz">emscripten_3.1.6.dfsg.orig-Xtypes.tar.xz</a>, 4,864 bytes (4.9 KB). SHA-256 <code>62d43b70d7a53fbab60b00bc6f82726bf4f867002bdff2022421d67070881f6f</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.debian.tar.xz">emscripten_3.1.6.dfsg-7.debian.tar.xz</a>, 86,372 bytes (86 KB). SHA-256 <code>765d78a2be372df814bb3a28df7f83751af4574006a5d646a1eace69c729de81</code></li>
+<li><a href="https://github.com/snowch-labs/runtime-riscv/releases/download/runtime-riscv-v0.1.0-rc.2/emscripten_3.1.6.dfsg-7.dsc">emscripten_3.1.6.dfsg-7.dsc</a>, 2,644 bytes (2.6 KB). SHA-256 <code>9456fd1db2ad2e8b57bc2752bd03e1d14e70b1682502bb77eca1e974653ff533</code></li>
+</ul>
+<p class="source-links"><a href="https://github.com/snowch-labs/runtime-riscv/releases/tag/runtime-riscv-v0.1.0-rc.2">runtime-riscv v0.1.0-rc.2 release and offline archive</a> <a href="https://github.com/snowch-labs/course-and-lab-shared/blob/main/docs/licence-compliance-and-remediation.md#report-a-concern">Report missing source or a licence concern</a></p>
+</div>
+<p>You may use, change and share this course under the <a href="../../LICENSE.txt">MIT licence</a>. The source of the course is in the <a href="https://github.com/snowch-labs/riscv-assembly-lab">course repository</a>. The header and the code runner are from the <a href="https://github.com/snowch-labs/course-and-lab-shared">shared course project</a>, under the same licence. The header's icons are Material Symbols by Google, under the <a href="../../app/shell/header-controls.LICENSE.txt">Apache License 2.0</a>.</p>
+</section>
+</details>
+</footer>
+</html>
