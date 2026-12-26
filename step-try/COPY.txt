@@ -1,2 +1,0 @@
-A copy for testing, not a course. Made by step-try-test/copy.py from
-https://github.com/snowch-labs/riscv-assembly-lab at 82921ef053fb17fbb07ccc3247d3efa3809b0081.

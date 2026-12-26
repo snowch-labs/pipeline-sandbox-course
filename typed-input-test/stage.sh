@@ -21,10 +21,6 @@ cp -r cf-settings "$site/cf-settings"
 # A copy for the owner's trial of the early start of Linux (warm-try-test/copy.py).
 # Remove it after the decision.
 if [ -d warm-try ]; then cp -r warm-try "$site/warm-try"; fi
-# A copy for the owner's trial of a lesson with the steps through the program in step 3 (step-try-test/copy.py).
-if [ -d step-try ]; then cp -r step-try "$site/step-try"; fi
-# A copy for the owner's trial of a page to write a whole program (write-try-test/copy.py).
-if [ -d write-try ]; then cp -r write-try "$site/write-try"; fi
 # No runtime file may ever be here: only small text files, and none that is an
 # executable, WebAssembly, gzip or tar.
 if find "$site" -type f ! -regex '.*\.\(html\|mjs\|js\|css\|json\|txt\|svg\|c\)' | grep .; then echo "Unexpected file type"; exit 1; fi

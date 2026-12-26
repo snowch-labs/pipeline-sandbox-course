@@ -1,2 +1,0 @@
-A copy for testing, not a course. Made by write-try-test/copy.py from
-https://github.com/snowch-labs/c-foundry at 1c2f0e8c390c326b9fe0c9beaa797b4aaba4ef88.
