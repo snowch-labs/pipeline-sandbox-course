@@ -14,7 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-COMMIT = 'e2667537b4a920dcae772575ebb2e775c632735d'
+COMMIT = '82921ef053fb17fbb07ccc3247d3efa3809b0081'
 NAME, COURSE = 'step-try', 'riscv-assembly-lab'
 OUT = Path(__file__).resolve().parent.parent / NAME
 NOTE = ('<p class="copy-note"><strong>A copy for testing, not the course.</strong> Work here is kept apart. '

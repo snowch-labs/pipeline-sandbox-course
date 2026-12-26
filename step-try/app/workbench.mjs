@@ -87,7 +87,7 @@ const element = (name, className, text = '') => {
   return node;
 };
 
-export function mountWorkbench(root, {registers = [], hex = false, whole = false, memory: kinds, instructions: form, focus, fix, on = {}} = {}) {
+export function mountWorkbench(root, {registers = [], hex = false, whole = false, closes = false, memory: kinds, instructions: form, focus, fix, on = {}} = {}) {
   const part = name => root.querySelector(`[data-${name}]`);
   const ui = {code: part('code'), numbers: part('numbers'), marker: part('marker'), run: part('run'), step: part('step-button'), restart: part('restart'), stop: part('stop'), round: part('round'), leave: part('leave'), rounds: part('rounds'), memory: part('memory'), list: part('instructions'),
     status: part('status'), problem: part('problem'), registers: part('registers'), registersBox: part('registers-box'), others: part('others'), box: part('output-box'), output: part('output'), exit: part('exit-value')};
@@ -402,6 +402,8 @@ export function mountWorkbench(root, {registers = [], hex = false, whole = false
     }
     return {...state, changed: [...changed]};
   }
+  // The last lines that every program has (ENDING in content/system.mjs), when `line` is the first of them.
+  const ending = line => closes && ['li a0, 0', 'li a7, 93', 'ecall'].every((words, i) => row(line + i) === words);
   // One line, or with `far` as many as it takes until a round begins or the loop is left.
   const step = (restart = false, far = '') => work(async (ask, stage) => {
     const again = restart || !stepping || built !== text();
@@ -429,6 +431,10 @@ export function mountWorkbench(root, {registers = [], hex = false, whole = false
     between = false;
     if (again) held = null;
     const bytes = result.live && result.regs ? await memory(ask) : null;
+    // A lesson that does not teach the ending lets it run. The page keeps what the line before it did.
+    const closing = result.live && result.ran && !stopped && ending(result.line) ? result.line : 0;
+    let end = result;
+    while (closing && end.live && !stopped) end = await ask('step');
     shown = reported = true; tried.add(text()); stale(false);
     const names = [...changed].filter(number => !far && !whole || !result.regs || result.regs[number] !== (before?.[number] ?? 0n)).map(number => NAME[number]);
     if (result.regs) { drawRegisters(result.regs, names, before, result.crash?.past || !result.ran); last = result.regs; }
@@ -436,7 +442,11 @@ export function mountWorkbench(root, {registers = [], hex = false, whole = false
     drawOutput(result);
     const words = far && result.live && result.ran ? loopWords(far, loop, begins) : stopped ? 'You stopped the program.' : '';
     drawRounds(); drawInstructions(result.live ? Number(result.pc) : undefined);
-    if (result.live) {
+    if (closing && !end.live) {
+      const seen = names.filter(name => !row(result.ran).endsWith('ecall') || watched().includes(name));
+      finished(end);
+      say(`Line ${result.ran} ran. ${[...seen.map(name => `Now \`${name}\` holds ${signed(result.regs[REGISTER[name]])}. `), stored].join('')}Then lines ${closing} to ${closing + 2} ended the program.`);
+    } else if (result.live) {
       stepping = true; next = result.line;
       ui.restart.hidden = false;
       drawExit(null); drawEditor();
@@ -448,8 +458,8 @@ export function mountWorkbench(root, {registers = [], hex = false, whole = false
       if (result.end?.status !== undefined) say(`Line ${result.ran} ran, and the program ended${result.end.status ? ` with exit status ${result.end.status}` : ''}.`);
     }
     on.stepped?.(result);
-    if (!result.live) await on.ended?.(result, ask);
-    return outcome(result);
+    if (!end.live) await on.ended?.(end, ask);
+    return outcome(end);
   });
 
   ui.run.addEventListener('click', run);

@@ -26,7 +26,7 @@ const WAIT = {timeout: 120_000};
     await page.click('[data-next=why]');
     await page.waitForTimeout(800);
     assert.deepEqual([await seen('run'), await seen('step-button')], [false, true]);
-    for (const words of [/^Line 5 ran/, /^Line 6 ran/, /^Line 7 ran/, /^Line 10 ran/, /^Line 11 ran/, /^Line 12 ran, and the program ended/]) {
+    for (const words of [/^Line 5 ran/, /^Line 6 ran/, /^Line 7 ran.*Then lines 10 to 12 ended the program/]) {
       await page.click('[data-step-button]');
       await page.waitForFunction(text => new RegExp(text).test(document.querySelector('[data-status]').textContent), words.source, WAIT);
     }
