@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "id": "d1da74a30ed2bd684e966f6e82129cf67eb0df80b724f0bc532c749db75e1fce",
+ "id": "bc9e911c6e54b385b1e5607a368835540b5dd13cc3245e29cca005f3e7c320dc",
  "runtime": "v0.2.0-rc.3",
- "bytes": 1929077,
+ "bytes": 1929504,
  "files": [
   {
    "path": "COPY.txt",
    "bytes": 156,
-   "sha256": "735f53a736cb0ac0259296fc7a0687b480f6de1ef2221b0b37bef056e0bfb92f"
+   "sha256": "61031e0a813bfc6a3b20b62d797cb57aa583488b148aac7a99c3d79d09191c92"
   },
   {
    "path": "LICENSE.txt",
@@ -211,8 +211,8 @@
   },
   {
    "path": "chapters/functions/write/index.html",
-   "bytes": 13665,
-   "sha256": "750c254adec4836a7c15f7c75fdcef54bbafcea800eaed2c2f61ad2a1a3848b2"
+   "bytes": 14092,
+   "sha256": "6a5abedfe66f38ef21291e95cf241e581edafa73bfe61b200be7f76b0f67ab36"
   },
   {
    "path": "chapters/heap-memory/index.html",
